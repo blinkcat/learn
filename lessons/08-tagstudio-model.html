@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="第 08 课：对照 TagStudio 源码理解标签、别名、父标签、查询和变更能力；区分现有功能、模型限制与建议扩展。">
+  <title>08 读懂 TagStudio · 标签系统设计课</title>
+  <script>document.documentElement.classList.add("js");try { var savedTheme = localStorage.getItem("tag-atlas:theme"); if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme; } catch (error) {}</script>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-kind="lesson" data-page="08" data-root="../">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-tools"><button class="icon-button menu-toggle js-only" id="menu-toggle" type="button" aria-controls="course-sidebar" aria-expanded="false" aria-label="打开课程目录" title="课程目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    <a class="brand" href="../index.html" aria-label="返回课程首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h7.2l3.6 3.6a1.5 1.5 0 0 1 0 2.1L9.5 18.5H4Z"/><circle cx="8" cy="11.3" r=".9" fill="currentColor" stroke="none"/><path d="M13.3 8.7 19.1 5M13.3 15.3l5.8 3.7"/></svg></span><span class="brand-copy"><span class="brand-name">标签系统设计课</span><span class="brand-edition">TAG STUDIO · FIELD NOTES 01</span></span></a>
+    <div class="header-tools"><button class="icon-button js-only" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg></button></div>
+  </header>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
+  <div class="site-shell">
+    <aside class="course-sidebar" id="course-sidebar" aria-label="课程目录"><div class="sidebar-head"><h2 class="sidebar-title">Course map</h2><span class="sidebar-count" id="sidebar-count">9 课</span><button class="icon-button nav-close" id="nav-close" type="button" aria-label="关闭课程目录" title="关闭目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="progress-track" role="progressbar" aria-label="课程学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-bar></span></div><nav id="course-navigation" aria-label="课程章节"></nav><div class="sidebar-foot"><a href="../index.html#capstone">综合实践与验收</a><br>自评、清单、主题只保存在当前浏览器。<a href="../README.md">使用说明</a></div></aside>
+    <main class="page" id="main" tabindex="-1"><article class="lesson-shell">
+      <nav class="breadcrumb" aria-label="面包屑"><a href="../index.html">课程首页</a><span aria-hidden="true">/</span><span>模块 III · 让它长久工作</span><span aria-hidden="true">/</span><span aria-current="page">第 08 课</span></nav>
+      <header class="lesson-header"><p class="eyebrow">模块 III · 源码对照</p><h1>读懂 TagStudio：它已经给了什么，还缺什么</h1><p class="lead">TagStudio 不是一堆字符串的自由标签。它已经有稳定标签 ID、别名、多父标签和递归检索；难点在于这些结构没有被完整的治理语义约束。用源码看边界，比凭界面猜能力更可靠。</p><div class="lesson-meta"><span class="meta-pill is-accent">约 23 分钟</span><span class="meta-pill">源码阅读与设计评审</span><span class="meta-pill">产物：能力与差距清单</span></div></header>
+      <p class="reading-meta">顶部细线仅表示页面滚动位置，不代表掌握程度。</p>
+      <div class="lesson-body">
+        <div class="callout is-cyan"><p class="callout-title">阅读基线</p><p>本课以仓库 <code>pyproject.toml</code> 的版本号 <code>9.7.0-rc1</code> 与提交 <code>467bc9d</code> 的工作树快照为依据。它不是一个稳定发行版的永久行为承诺；路线图和源码在后续提交可能变化。阅读时区分“此快照可核实的行为”“该快照的限制”和“建议方案”。正文行号以该提交为锚点，路径相对 <code>src/</code> 或仓库根。</p></div>
+        <h2>数据模型：标签是实体，关系是多对多</h2>
+        <p>从 <code>src/tagstudio/core/library/alchemy/models.py</code> 和 <code>joins.py</code> 开始，可以读到以下关键结构：</p>
+        <div class="code-block"><div class="code-head"><span>结构伪代码（据 models.py、joins.py 简化，并非原始源码；省略 ORM 与颜色字段）</span><button class="copy-button js-only" type="button">复制</button></div><pre><code>class Tag:
+    id: int                  # 自增主键和稳定引用
+    name: str                # 未要求唯一
+    shorthand: str | None    # 可展示的简写
+    is_category: bool        # 分类/显示分组标记
+    is_hidden: bool          # 默认检索排除
+    icon: str | None         # 列与构造器有该字段，完整图标行为未证实
+    aliases: set[TagAlias]   # 关联 name，不是独立 Tag
+    parent_tags: set[Tag]    # 通过 tag_parents 多对多自关联
+    disambiguation_id: int | None
+
+class TagAlias:              # models.py:39，表 tag_aliases
+    name: str                # 同 Tag.name 一样是普通文本
+    tag_id: int              # 指向所属 Tag
+
+class TagEntry:              # joins.py:18，表 tag_entries
+    tag_id: int              # (tag_id, entry_id) 复合主键
+    entry_id: int
+
+class TagParent:             # joins.py:11，表 tag_parents
+    parent_id: int           # (parent_id, child_id) 复合主键
+    child_id: int</code></pre></div>
+        <p>由此先确认一个正面事实：素材与标签通过 ID 关联；更改 <code>Tag.name</code> 是更新同一个标签记录，不是重命名一段文本然后全库替换。别名存在独立表且没有自己的 <code>Tag</code> 身份，查询别名最终会定位到所属标签。父关系在同一张 <code>tags</code> 表上建立多对多自关联，因此一个标签可以有多个父标签。已有基础结构不是只能推倒重来。</p>
+        <p>同时，<code>Tag</code> 的字段主要是名称、展示和行为标记；在该快照中未见到“分面成员表”“分面定义”“发布状态”“词表所有者”“替代词”或专门的标签范围说明。这里的 <code>is_category</code> 不是强制分面：它和 <code>CategoryExclusion</code> 主要影响 Inspector 中的分类归组与显示，不能推出“每个标签只能属于一个分面”或“该分面只能单选”等业务约束。图标要分开看：<code>Tag.icon</code> 的列与构造器赋值存在（<code>models.py:99,158</code>），但 <code>CachedTag</code>（<code>tag_cache.py:27-38</code>）不带它，<code>docs/roadmap.md</code> 的 Tag Icons 仍有未勾选项。字段存在、持久化、缓存/显示与发布程度不是同一件事，不能由构造器参数推出图标功能已完整可用。</p>
+
+        <h2>检索要分清：标签建议不等于文件查询</h2>
+        <p>这里有两条不同路径，不能把一条的行为说成另一条。第一条是<strong>标签建议/候选搜索</strong>：<code>TagCache.search(query)</code> 对显示名、简称和别名做归一化后的<strong>包含匹配</strong>（<code>tag_cache.py:94-129</code>），先显示以查询开头的项，再附加命中项与它们的所有后代；<code>library.search_tags</code>（<code>library.py:1184-1192</code>）返回这些候选给选择界面，它们不是文件条目。第二条是<strong>文件标签搜索</strong>：搜索文本先经 <code>query_lang/parser.py</code> 变成 AST，再由 <code>SQLBoolExpressionBuilder</code> 编译为 SQL 条件。标签条件通过 <code>get_tag_ids_by_name</code>（<code>tag_cache.py:135-148</code>）做归一化后<strong>整词全等匹配</strong>，别名按分隔符拆成整段比对；命中标签后再用 <code>with_descendants</code> 展开，并查 <code>TagEntry</code>。</p>
+        <div class="code-block"><div class="code-head"><span>读源码时的两条路径（伪代码整理）</span><button class="copy-button js-only" type="button">复制</button></div><pre><code>标签建议：
+  TagCache.search("跑步")                 # tag_cache.py:94
+    -> 名称、简称、别名包含该文本的候选
+    -> 命中项及后代（found 集合只防重复枚举）
+    -> 用于候选选择，不等于文件结果
+
+文件条目搜索：
+  query -> parser -> AST                  # query_lang/parser.py
+    -> BrowsingState.ast
+    -> SQLBoolExpressionBuilder -> SQL where 条件
+  get_tag_ids_by_name("跑步")             # tag_cache.py:135
+    -> 名称、简称、别名整词归一匹配，不是子串
+    -> get_tag_ids_with_descendants(...)
+    -> matched tag_ids
+  TagEntry.tag_id in matched tag_ids      # visitors.py:154-165,222-226
+
+所以：
+  文件搜索的裸词默认是标签条件（Tag），不是文件内容全文搜索。
+  只给素材打“马拉松”时，若库中有 马拉松→跑步活动→跑步 的父边，
+  搜“跑步”会因后代展开命中它；没有任意 related 推理。</code></pre></div>
+        <p><code>_with_descendants</code>（<code>tag_cache.py:285-293</code>）的 <code>found</code> 集合避免重复访问同一节点，可让遍历终止；这<strong>不是</strong>无环检测。持久化父边成环不会让遍历无限循环，但会令继承失去合法语义。<code>add_parent_tag</code>（<code>library.py:1839-1858</code>）只显式拒绝 <code>parent_id == child_id</code>，<code>update_parent_tags</code>（<code>1987-2014</code>）移除自身后写边；没有证据显示它们做了完整的祖先/后代检查或类型检查。模型也未区分“严格 IS-A，可安全用于检索继承”和其他关系。因此设计受控分面时，要把是否为可继承的上下位写入规则，在写入或发布前检查，不能仅靠缓存遍历推断数据合法。</p>
+        <div class="table-wrap"><table><thead><tr><th>写法或能力</th><th>该快照可确认的行为</th><th>边界与风险</th></tr></thead><tbody><tr><td data-label="写法或能力">裸词、<code>tag:</code></td><td data-label="该快照可确认的行为">裸词编译为标签约束；标签名称与别名按归一化后整词匹配，展开后代。<code>tag_id:</code> 是内部精确标签 ID 条件。</td><td data-label="边界与风险">同名标签可导致一次名称匹配多个概念；不是任意自然语言或文件内容全文检索。</td></tr><tr><td data-label="写法或能力"><code>AND</code>、<code>OR</code>、<code>NOT</code>、括号</td><td data-label="该快照可确认的行为">支持布尔组合；未写运算符默认 AND；引号与下划线可处理含空格标签。</td><td data-label="边界与风险">语法细节随版本演进；是结构化条件而非语义推理。</td></tr><tr><td data-label="写法或能力"><code>field:</code></td><td data-label="该快照可确认的行为">在文本及日期字段上做内容匹配，可用 <code>[name=…]</code> 限制字段名；日期字符串如 <code>2024-05</code> 是前缀形式匹配（<code>docs/search.md:77-89</code>，实现 <code>visitors.py:228-237</code>）。</td><td data-label="边界与风险">不是任意日期范围比较器（不能用 <code>&gt;=</code> 做区间过滤）；文本字段仍是字符串匹配，本文档没有据此承诺自然语言日期推理。</td></tr><tr><td data-label="写法或能力"><code>path:</code>、<code>filetype:</code>、<code>mediatype:</code></td><td data-label="该快照可确认的行为">分别查路径/文件名（含子串、glob 与 smartcase 大小写行为）、等价扩展名、粗粒度媒体分组。</td><td data-label="边界与风险">大小写与通配行为需按文档和版本验证；媒体分组不是用户自定义词表。</td></tr><tr><td data-label="写法或能力"><code>special:</code></td><td data-label="该快照可确认的行为"><code>untagged</code> 有实现；<code>empty</code> 在文档中仍标 <em>Currently unavailable in v9.5.0</em>（<code>docs/search.md:208-212</code>）。</td><td data-label="边界与风险">文档标注可能滞后；以当前代码与测试为准。该功能不是本课原型的替代或必须实现项，不能假定未实现的入口可用。</td></tr><tr><td data-label="写法或能力">保存查询与界面重构</td><td data-label="该快照可确认的行为"><code>docs/search.md:10-11</code> 说明搜索栏将大改，把复杂语法放到更易接近的界面之后；路线图中还有未勾选项。</td><td data-label="边界与风险">当前文本语法是适配层与高级入口的参考，不是长期不变的 UX 合同；业务规则不应全写进查询文本。</td></tr></tbody></table></div>
+        <p><code>visitors.py</code> 的 <code>SQLBoolExpressionBuilder</code> 将 <code>ORList</code> 编译为任一标签匹配、<code>ANDList</code> 编译为同时满足多个标签、<code>Not</code> 为逻辑否定；通配路径、扩展名、媒体类型、文本/日期字段和 <code>special:untagged</code> 在这一层转成 SQL。<code>docs/search.md</code> 也说明裸词默认查标签，且 <code>AND/OR/NOT</code> 与括号可组合。因此搜索框虽非语义 AI，依然是结构化查询；可以作为高级入口与自动化基础，在其上构建分面选择与可解释的自然语言解析，而不是把语法全部推倒。</p>
+
+        <h2>边界在哪里：从函数行为而不是从功能名猜想</h2>
+        <div class="table-wrap"><table><thead><tr><th>能力</th><th>当前源码可确认的行为</th><th>你设计受控分面时意味着什么</th></tr></thead><tbody><tr><td data-label="能力">稳定对象标识</td><td data-label="当前源码可确认的行为"><code>Tag.id</code> 自增主键；素材关联存 ID</td><td data-label="你设计受控分面时意味着什么">改名不破坏已有引用，可作为概念身份的起点；新系统若需要跨库合并，考虑额外全局 ID/命名空间</td></tr><tr><td data-label="能力">名称</td><td data-label="当前源码可确认的行为">普通标签名称无唯一约束；别名也为普通文本</td><td data-label="你设计受控分面时意味着什么">可以故意区分同名不同概念，但自然语言或文本输入本身不能保证指向正确分面概念；需要分面上下文或显式消歧</td></tr><tr><td data-label="能力">别名</td><td data-label="当前源码可确认的行为">简化加入时只拒绝空字符串；由业务层与界面维护</td><td data-label="你设计受控分面时意味着什么">不要依赖数据库自动防止别名冲突、别名与另一标签正式名重叠或同形歧义；需要发布检查与配置规则</td></tr><tr><td data-label="能力">父标签</td><td data-label="当前源码可确认的行为"><code>add_parent_tag</code> 拒绝父等于子；<code>update_parent_tags</code> 去掉自身；复合主键防重复边；<code>_with_descendants</code> 用 <code>found</code> 集合防重复枚举。</td><td data-label="你设计受控分面时意味着什么">直接自环被拒绝不等于持久化图无多跳环，也不等于父边具备可继承语义；需服务层/完整性检查验证无环、关系类型和跨面规则。</td></tr><tr><td data-label="能力">删除与替换</td><td data-label="当前源码可确认的行为"><code>remove_tag</code> 会删除标签的别名、条目关联、父子关系及分类排除等，再删 Tag；<code>update_tag</code> 更新同一记录</td><td data-label="你设计受控分面时意味着什么">没有内置的“废弃后保留映射”“合并并把引用迁到新概念”的完整工作流；不要用删除模拟受控废弃</td></tr><tr><td data-label="能力">治理与版本</td><td data-label="当前源码可确认的行为">模型有标签、别名和关系表，业务层可改；未看到与分面定义、审批、版本发布和审计配套的完整表结构</td><td data-label="你设计受控分面时意味着什么">发布快照、审批、影响分析和旧概念重定向需另建或在外部管理，导入 TagStudio 时映射</td></tr></tbody></table></div>
+        <p>这几行很重要：TagStudio 的灵活性允许你用“跑步活动”作父标签实现筛选继承，也允许故意保留两个同名标签。它不阻止你，但也不会在所有入口替所有调用者强制遵守你的一整套分面政策。代码可用于 UI、CLI、测试、未来 API 或脚本，不同入口可能绕过界面约定；受控规则想真正一致，应尽量落在服务层或持久层，并覆盖所有写入路径。</p>
+        <div class="callout is-amber"><p class="callout-title">哪些是路线图，不是现有功能</p><p>仓库的 <code>docs/roadmap.md</code> 把标签描述、标签合并、多语言支持和 Component Tags 等列为规划项；当前文档也说明全局标签是未来能力。不要把路线图中的框当成已经存在，也不要把本课所有缺口都视为永远不可能。更可靠的方式是自己对照当前 schema、服务函数和 UI 再做一次核验。</p></div>
+
+        <h2>与理论知识对照：缺口不等于没有基础</h2>
+        <p>用第 02 课的受控词表视角看，TagStudio 已有“概念对象、标签名称、别名和关系表”的雏形；缺少的是范围说明、词表状态、负责人、严格关系类型、替代映射、发布审计。用第 03 课的分面视角看，它可以用 Category 与多个独立标签集合来模拟分面，但缺少分面实体与基数、必填、单选/多选、适用资产类型和每面词表来源。用第 04 课的 DAM 视角看，标签不等于版本、权利或审批；这些依然属于外部业务模型或未来扩展。用第 06 课检索视角看，它已经有布尔标签和字段查询，适合作为底层；分面导航、可解释自然语言转条件、查询保存和治理闭环属于附加体验层。</p>
+        <p>做路线决策前先认清集成边界。<code>docs/libraries.md:105-115</code> 与 <code>143-148</code> 说明库以本地内容文件夹中的 <code>.TagStudio</code> 为数据目录、<code>ts_library.sqlite</code> 保存核心数据、条目路径相对库根，备份只覆盖数据库而非原始素材；文档明确当前不支持多个用户同时访问同一个库。它不是现成的多用户并发服务，也没有版本化外部词表 API 或事务级回写合同。可以据此做三种项目决策：<strong>轻量使用</strong>让小团队用少量稳定父标签、字段和人工规范；<strong>增强层</strong>若保留它作素材底层，先定义可版本化的映射与导出、冲突处理、幂等回写以及失败时的人工处置，或 fork 扩展统一写入路径，不能把外挂服务当成已有支持合同；<strong>换用 DAM</strong> 在并发、权限、审批发布、审计与复杂多面组合是核心要求时更合理。三种都要写清边界与成本。</p>
+
+        <h2>判断练习：如果要为它加最小治理层，从哪里开始</h2>
+        <p>假设你决定继续用 TagStudio，但要支持区域文旅团队的真实分面。请列出不超过六项最小改动，并标出各自落在数据层、服务层还是界面层。</p>
+        <details><summary>展开：一个精简但可演进的方案</summary><div class="answer"><p><strong>数据层：</strong>新增分面定义表与成员归属及基数规则；给概念补充状态、备用 ID、定义/范围、替代关系、版本/所有者信息；关系边明确类型或至少限制可继承集合。<strong>服务层：</strong>统一概念创建、合并、废弃校验与迁移；阻止或报告跨分面错挂及多跳环；在持久层/服务层强制“活跃服名与别名在适用范围内不冲突”，同时处理同名不同分面的业务例外。<strong>界面层：</strong>分面选择器先选维度再选值，区分正式只读与提交流程；显示废弃重定向与范围提示。外部词表可先存为管理元数据/导出表，不一定第一天做全套审批系统。</p></div></details>
+        <details><summary>追问：能不能不改 TagStudio，全靠命名约定实现分面？</summary><div class="answer"><p>可以在小规模、单一维护者和强纪律场景中凑效，例如用固定前缀与父标签分层。但这只是把规则交给使用者记忆：没有强制单选/多选，不能阻止跨分面同名，不能提供变更迁移与权限审计。规模增大后，维护成本会从工具转移到人和事后清洗。因此可以先用约定试点验证业务，但不要把约定当作长期数据模型。</p></div></details>
+
+        <h2>本课留下的东西</h2>
+        <p>TagStudio 是有价值的轻量起点，尤其是 ID 与关系已经存在；但该提交快照没有实现你在前七课定义的完整受控分面系统，行动前应核验当前版本。是否值得扩展，取决于你是否需要强制一致性、可治理演化与多入口协作。把当前事实与未来愿望分开记录，是软件架构评审最重要的习惯之一。</p>
+        <div class="callout is-green"><p class="callout-title">带着这个问题进入下一课</p><p>现在你能说清 TagStudio 缺什么，也知道为什么每项缺失值得解决。最后一课把这些需求收束为可落地的逻辑模型、接口、选择器和小范围试点，而不是一张漫无边际的理想架构图。</p></div>
+      </div>
+      <section class="check-panel" aria-label="本课理解检查"><h2>本课理解检查</h2><p>每一项都应能指回实际源码行为，而不是只凭功能印象。</p><p class="practice-tip">先合上解析，写下你的决定、一个反例与理由，再对照答案。能复述只是起点，能发现规则缺口并说明变更影响才是目标。</p><div class="check-list"><label class="check-item"><input type="checkbox" data-check-id="08-id"><span>我能说明 TagStudio 的标签 ID、别名表和 tag_entries 关联如何工作，以及它们支持哪些受控概念特征。</span></label><label class="check-item"><input type="checkbox" data-check-id="08-parent"><span>我知道父标签为什么同时影响显示和检索继承，也理解“直接自环被拒绝”为什么不等于完整图校验。</span></label><label class="check-item"><input type="checkbox" data-check-id="08-delete"><span>我能区分编辑、删除与受控治理中的停用、废弃和合并，并说明 remove_tag 为什么不能代替合并迁移。</span></label><label class="check-item"><input type="checkbox" data-check-id="08-fact"><span>我能把分面、状态、版本和审批方面的结论区分为源码事实、当前限制与建议扩展。</span></label><label class="check-item"><input type="checkbox" data-check-id="08-product"><span>我写出了一份带源码证据的差距清单，并选择轻量使用、增强层或换 DAM 的一条路线说明取舍。</span></label><label class="check-item"><input type="checkbox" data-check-id="08-practice"><span>我的练习成果写明了设计决定、一个反例或边界案例、变更后的影响；不是照抄参考答案。</span></label></div></section>
+      <div class="answer-key"><details><summary>本课参考答案要点</summary><div class="answer"><p>Tag 通过自增 ID 被引用，别名是附属名称，标签关系是多对多。检索会沿父关系找后代，因此父边必须承担真实类型语义；缓存访问集合防止遍历重复，但伤害业务的持久化环、错挂和名称冲突仍需服务和界面规则。删除标签会破坏引用与历史可解释性，不等于废弃。TagStudio 具备轻量概念基础，不提供完整分面定义、审批发布、审计、合并迁移与版本治理。</p></div></details></div>
+      <div id="lesson-complete"></div>
+      <nav class="lesson-pagination" id="lesson-pagination" aria-label="课次导航"></nav>
+      <footer class="sources"><h2>项目内直接对照的资料</h2><p class="source-guide"><strong>怎么用：</strong>按正文给出的具体函数与行号先读源码片段，再运行 <code>prototype</code> 观察自己的实现；路线图只作规划证据。下面的文件路径是本地工作副本；当前结论限于 <code>467bc9d</code> 快照，升级后应重新核验。</p><ul><li><a href="../../../src/tagstudio/core/library/alchemy/models.py">src/tagstudio/core/library/alchemy/models.py</a> · 阅读 <code>Tag</code>、<code>TagAlias</code> 及 <code>Entry</code> 的基本字段，确认 ID、名称、展示标记和关系。</li><li><a href="../../../src/tagstudio/core/library/alchemy/joins.py">src/tagstudio/core/library/alchemy/joins.py</a> · 查看 <code>TagParent</code>、<code>TagEntry</code>、<code>CategoryExclusion</code> 的复合主键和多对多结构。</li><li><a href="../../../src/tagstudio/core/library/alchemy/library.py">src/tagstudio/core/library/alchemy/library.py</a> · 对照 <code>search_library</code>、<code>search_tags</code>、<code>remove_tag</code>、<code>add_tag</code>、<code>update_tag</code>、<code>add_parent_tag</code>、<code>update_parent_tags</code>。重点看输入输出与持久化行为，不要求通读整个文件。</li><li><a href="../../../src/tagstudio/core/library/tag_cache.py">src/tagstudio/core/library/tag_cache.py</a> · 对照名称/别名规范化匹配、后代与祖先遍历，理解检索扩展与缓存刷新。</li><li><a href="../../../src/tagstudio/core/library/alchemy/visitors.py">src/tagstudio/core/library/alchemy/visitors.py</a> 与 <a href="../../../src/tagstudio/core/query_lang/parser.py">query_lang/parser.py</a> · 理解布尔查询、字段与通配路径怎样编译成 SQL 条件。</li><li><a href="../../../docs/roadmap.md">docs/roadmap.md</a> · 查 Tags、Collections、Search 各节，区分已完成、仍在计划与需注意版本对应关系的条目。</li></ul></footer>
+    </article></main>
+  </div>
+  <noscript><p class="noscript-message">正文与课次链接无需脚本即可阅读。启用 JavaScript 后可使用进度记录、主题切换和检查清单。</p></noscript>
+  <footer class="site-footer"><div class="footer-inner"><p>标签系统设计课 · 静态离线教程，无外部依赖。</p><p><a href="../index.html">课程首页</a> · <a href="../README.md">使用说明</a></p></div></footer>
+  <script src="../assets/app.js" defer></script>
+</body>
+</html>

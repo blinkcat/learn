@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="第 03 课：为什么分面可组合、怎样找到稳定的维度，以及如何用基数、适用范围和可验证的检索任务约束分面设计。">
+  <title>03 分面分类 · 标签系统设计课</title>
+  <script>document.documentElement.classList.add("js");try { var savedTheme = localStorage.getItem("tag-atlas:theme"); if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme; } catch (error) {}</script>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-kind="lesson" data-page="03" data-root="../">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-tools"><button class="icon-button menu-toggle js-only" id="menu-toggle" type="button" aria-controls="course-sidebar" aria-expanded="false" aria-label="打开课程目录" title="课程目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    <a class="brand" href="../index.html" aria-label="返回课程首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h7.2l3.6 3.6a1.5 1.5 0 0 1 0 2.1L9.5 18.5H4Z"/><circle cx="8" cy="11.3" r=".9" fill="currentColor" stroke="none"/><path d="M13.3 8.7 19.1 5M13.3 15.3l5.8 3.7"/></svg></span><span class="brand-copy"><span class="brand-name">标签系统设计课</span><span class="brand-edition">TAG STUDIO · FIELD NOTES 01</span></span></a>
+    <div class="header-tools"><button class="icon-button js-only" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg></button></div>
+  </header>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
+  <div class="site-shell">
+    <aside class="course-sidebar" id="course-sidebar" aria-label="课程目录"><div class="sidebar-head"><h2 class="sidebar-title">Course map</h2><span class="sidebar-count" id="sidebar-count">9 课</span><button class="icon-button nav-close" id="nav-close" type="button" aria-label="关闭课程目录" title="关闭目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="progress-track" role="progressbar" aria-label="课程学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-bar></span></div><nav id="course-navigation" aria-label="课程章节"></nav><div class="sidebar-foot"><a href="../index.html#capstone">综合实践与验收</a><br>自评、清单、主题只保存在当前浏览器。<a href="../README.md">使用说明</a></div></aside>
+    <main class="page" id="main" tabindex="-1"><article class="lesson-shell">
+      <nav class="breadcrumb" aria-label="面包屑"><a href="../index.html">课程首页</a><span aria-hidden="true">/</span><span>模块 I · 先想清楚</span><span aria-hidden="true">/</span><span aria-current="page">第 03 课</span></nav>
+      <header class="lesson-header"><p class="eyebrow">模块 I · 多维组织</p><h1>分面分类：把一棵树拆成几个问题</h1><p class="lead">素材不会只属于一个主题。它同时有用途、面向的人群、发布渠道、所处地区和可用期限。分面分类让这些维度各自受控，再用组合来表达复杂情况。</p><div class="lesson-meta"><span class="meta-pill is-accent">约 24 分钟</span><span class="meta-pill">理论 + 维度设计</span><span class="meta-pill">产物：分面规范</span></div></header>
+      <p class="reading-meta">顶部细线仅表示页面滚动位置，不代表掌握程度。</p>
+      <div class="lesson-body">
+        <h2>为什么把所有东西放进一棵树会扭曲业务</h2>
+        <p>假设一个营销素材库坚持单一分类：一张图片被放进“新品发布 / 华东 / 微信 / 经销商 / 冬季活动”下的某个位置。做新品发布的人找不到它，因为它在“微信”下面；按地区筛选时，发现同一张活动图只挂在华东。有人开始复制条目，或者在每个路径下面都挂一份链接。标签数量增长后，素材的身份变得不稳定，到底哪一条才是真的？</p>
+        <p>这并非层级分类“不够大”，而是它承担了不该由一棵树承担的任务。树最适合表达“类型包含”：马拉松是一种跑步活动，跑步活动是一种体育活动。它不适合同时表达彼此独立的维度。分面分类把这些维度拆开，让同一个资产在每条轴上各自赋值，用户可以按需要从一个视角逐步过滤。</p>
+        <div class="callout is-cyan"><p class="callout-title">分面的定义</p><p>分面是从同一个分类目的出发、彼此相对独立的一组取值维度。一个分面有一组受控值或层级，可以规定怎样给资产赋零个、一个或多个值。分类不是把资产指定到一个“最末级”，而是给它一个可组合的描述结构。</p></div>
+
+        <h2>从二维表格理解正交性</h2>
+        <p>把资产看成表格的行，把分面看成不同的列。主题列、区域列、渠道列之间，不应由固定的成对路径绑定。一个面向学生、在华东发在微信的产品图，可以同时具有“学生”“华东”“微信”“产品图”四个值，它们各自有独立的词表。</p>
+        <div class="table-wrap"><table><thead><tr><th>素材</th><th>内容主题</th><th>业务用途</th><th>地区</th><th>渠道</th></tr></thead><tbody><tr><td data-label="素材">新品海报 A</td><td data-label="内容主题">新品发布</td><td data-label="业务用途">预热</td><td data-label="地区">中国大陆</td><td data-label="渠道">微信、微博</td></tr><tr><td data-label="素材">产品视频 B</td><td data-label="内容主题">新品发布</td><td data-label="业务用途">培训</td><td data-label="地区">全球</td><td data-label="渠道">内部平台</td></tr><tr><td data-label="素材">街拍图 C</td><td data-label="内容主题">校园生活</td><td data-label="业务用途">品牌形象</td><td data-label="地区">中国大陆</td><td data-label="渠道">小红书</td></tr></tbody></table></div>
+        <p>这就是“分面”和“字段”的交叉点：分面是一个有语义定义的维度；具体取值可以受控词表、可枚举、允许层级，也可以借由结构化字段承载。在上表中，“地区”有多少可选值可以控制，“渠道”允许多选，“内容主题”可以是多层词表。不要把分面简单等同为“多一些标签”，它是一次明确的建模决策。</p>
+        <h3>分面不是越多越好</h3>
+        <p>如何判断一个候选维度应该成为分面？用下面四个筛选条件：</p>
+        <ul><li><strong>它直接服务一个常见检索任务。</strong> 用户是否经常说“只要华东的”“我找微信用的图”？如果没有这个动作，它只是报表维度或装饰。</li><li><strong>它的取值相对稳定、彼此可区分。</strong> 把“好看”“高级感”“适合发朋友圈”混在一个分面里，常常无法保证概念独立。</li><li><strong>它与其他分面正交。</strong> 是否可以不改变用途而更换渠道、不改变主题而换地区？如果两者总是绑在一起，也许应合成一个词表或拆成更细的业务对象。</li><li><strong>它在执行时可以被正确赋值。</strong> 素材入库时，是否有人能够可靠判断这个值？需要主观长论证、专家鉴定或未来才能确定的属性，就先别强设为必填分面。</li></ul>
+        <p>实际上，普通商业 DAM 往往用三到七个高频分面就能覆盖大部分检索任务；少数复杂领域再按需增加。把“十二种品牌调性、三十种情绪、二十种拍摄布光”都一次建成必填分面，用户会为了避免填表而随便选择，数据质量反而更差。</p>
+
+        <h2>设计分面：从素材和任务出发</h2>
+        <p>理论上的分面要经过两轮倒推。第一轮看<strong>用户任务</strong>：请具体写出他们会怎么开口找东西，例如“找一张不含人物、能在小红书发布的竖版新品图”。第二轮看<strong>素材</strong>：哪些信息是不同素材之间真正变化的维度，哪些是每张图都相同的常量或文件技术属性。不要把文件格式、分辨率、版权到期日、拍摄器材和主题混为同一种分面：它们更新频率、查询方式和责任人不同。</p>
+        <p>一个粗略但有效的分类尝试是把候选信息分成三组：</p>
+        <div class="table-wrap"><table><thead><tr><th>候选类型</th><th>例子</th><th>常见承载方式</th></tr></thead><tbody><tr><td data-label="候选类型"><strong>描述性、有词表</strong></td><td data-label="例子">主题、人物、地点、活动类型</td><td data-label="常见承载方式">受控词表或概念分面，允许多值、层级</td></tr><tr><td data-label="候选类型"><strong>业务枚举或受限分面</strong></td><td data-label="例子">使用渠道、地区、内容用途、适用人群</td><td data-label="常见承载方式">受控枚举或独立词表；按任务规定单选/多选</td></tr><tr><td data-label="候选类型"><strong>技术事实</strong></td><td data-label="例子">尺寸、时长、拍摄日期、拍摄器材</td><td data-label="常见承载方式">文件/表达的标量字段或解析生成；按属性选择类型</td></tr><tr><td data-label="候选类型"><strong>管理事实</strong></td><td data-label="例子">审批状态、审批人、发布状态</td><td data-label="常见承载方式">工作流状态、任务/审批记录，保留操作者与时间</td></tr><tr><td data-label="候选类型"><strong>权利事实</strong></td><td data-label="例子">授权到期、许可渠道、使用地域</td><td data-label="常见承载方式">独立权利记录及关联；不由普通标签代替</td></tr></tbody></table></div>
+        <p>有些信息可以二者选一。例如“适合哪个渠道”可以作为业务分面“渠道”的多选标签，也可以来自发布渠道表与规则引擎。选哪种，取决于谁来维护、是否需要权限、是否要回溯版本、筛选是否频繁。分类系统的设计不是追求概念纯粹，而是让维护责任与取值变化的速度匹配。</p>
+        <h3>在受控值之上定义分面的规则</h3>
+        <p>仅有“分面—术语”的列表还不够。每个分面至少要回答以下治理问题：</p>
+        <ul><li><strong>目的与用户：</strong>解决哪一个具体查询，哪些场景不需要它？</li><li><strong>取值来源：</strong>受控词表、枚举、层级、数值或布尔？是否允许“不适用/未知”？</li><li><strong>基数：</strong>必填还是可选；零、一还是多个值；最大值多少？</li><li><strong>适用资产范围：</strong>视频或纪录片是否都需要“人物”；没有值的素材是缺失还是明确不适用？</li><li><strong>显示与检索：</strong>默认展示顺序、是否继承检索、是否可用于自然语言映射？</li><li><strong>变更责任：</strong>分面由谁定义，词表由谁维护，新增值是否要审批？</li></ul>
+        <p>以“渠道”为例。一个可执行的定义可能是：目的用于查找能在某平台发布的素材；必选；可多选，最多六个；只能从受控渠道表选择；分面本身由品牌运营维护，每个渠道由其渠道负责人确认；没有渠道限制的全球素材选择“通用”，而不是留空。用这种粒度写，工程实现前就有可验收的规范，而不是只有“多个标签”。</p>
+
+        <h2>层级、枚举和分面：不要互相越界</h2>
+        <p>分面内部可以有层级，例如“地区”可能分华东 > 上海 > 浦东，但不是所有分面都需要树。枚举型状态如“审核中 / 已批准 / 已废弃”是封闭值列表，通常单选、不可继承、不能随手新增；多值的内容主题更适合可扩展词表。层级也不能自动当作检索中的真子集，除非每条边都经过“IS-A”检验，并明确这条分面是否启用按上位值展开的搜索。</p>
+        <div class="callout is-amber"><p class="callout-title">区分分面的控制目标是关键</p><p>“地区”的受控目标是避免“上海 / 沪 / ShangHai”这种写法漂移；“渠道”的受控目标是权限与发布去向的稳定；“主题”的受控目标则是让宽泛词可靠地覆盖窄词。它们都叫受控词表，但词表结构和治理规则不同，不应复制同一张万能标签表。</p></div>
+        <p>正交性也不是绝对教条。现实存在相关性：某些主题通常只出现在某些渠道。但设计时应尽量让技术约束不把业务钉死。例如图片在某渠道不可用，靠素材的发布资格或权利记录判断，而不是在主题词表里禁止它。用户实际需要的是“某种用途 + 某些词”的过滤组合，而不是几百个预设组合路径。</p>
+
+        <h2>历史与现实：分面从哪里来</h2>
+        <p>把多个独立维度组合起来描述对象的思想，在图书馆分类和知识组织里有长期发展。印度图书馆学家阮冈纳赞在《图书馆分类哲学》中提出著名的五大范畴——本体、物质、能量、空间、时间，通常称为 PMEST。它不是“所有 DAM 都该拿这五个当分面”，而是说明对象可以从不同范畴分析，让通用的框架元素按主题结构组合，而不是为每种组合预先造一个类别。<strong>分面分析</strong>后来发展为一种通用方法：先理解对象和领域，再识别各自独立的取值特征，最后决定丰富度与使用规则。</p>
+        <p>现代检索研究进一步强调，价值来自可发现性。分面不只是数据库的列，更是一种导航方式：用户看到当前有多少个可选值，以及每个选择会缩小哪些结果，可以逐步调整理解，而不必预先知道精确问题。分面导航在电子商务、图书馆目录和数字馆藏中早就是成熟实践。商业 DAM 会把品牌、项目、地区、渠道、用途、许可状态等拆开管理，但具体哪些分面成熟可复用，要看行业场景，并不存在统一的“DAM 行业标准分面全集”。</p>
+
+        <h2>判断练习：从杂乱标注到分面规范</h2>
+        <p>某摄影工作室有约 6,000 张照片，标注包括：“上海”“沪”“Shanghai”“2026 年春季”“春季上新”“春夏系列”“小红书”“红书”“产品特写”“模特上手图”“无版权风险”“授权到期 2028-03-01”“适合做封面”“客户 A”“电商项目 / 客户 A / 首批上新”。请提出不超过五个分面，并说明哪些信息不放入分面，为什么。</p>
+        <details><summary>展开：一种可行方案</summary><div class="answer"><p>可分“地区”（受控层级，上海统一为一个概念）、“系列/项目”（区分客户项目与季节系列，具体事件或项目可按业务决定是标签还是实体）、“内容类型”（产品特写、模特上手图等）、“使用渠道”（小红书为优选词，红书为别名）、“用途/场景”（封面、详情页等）。拍摄时间、授权到期日放日期字段；客户 A 若涉及权限或多个项目，应做客户/品牌实体；“适合做封面”若是编辑推荐，放评审记录或非正式标签；“无版权风险”不可作为自由标签，应由权利记录与审核决定。数量不超五并非目的，而是为了先覆盖高频任务，避免每个词都新开一面。</p></div></details>
+        <details><summary>追问：为什么要允许“通用”“未指定”而不是空值？</summary><div class="answer"><p>空值可能表示未录入、不适用或正在查。对决策有意义的“不限制”是一种明确状态，与数据缺失不同。是否允许可选/未知、如何影响默认检索和统计，必须由分面规则定义，不能靠用户凭感觉留空。</p></div></details>
+
+        <h2>本课留下的东西</h2>
+        <p>分面不是为了展示复杂，而是让复杂业务以少量正交选择组合出来。设计一个分面，至少写清<strong>目的、取值来源、层级规则、基数、适用对象和责任归属</strong>。只有当这些约束被写下来，才可能在后面把用户的话、界面选择与数据库查询对应起来。</p>
+        <div class="callout is-green"><p class="callout-title">带着这个问题进入下一课</p><p>你已经有了几条正交的轴。但分面一旦进入 DAM，就必须和资产版本、字段、授权和工作流打交道。究竟哪些轴仍然是标签，哪些应该是独立的记录？下一课进入真实数字资产场景。</p></div>
+      </div>
+      <section class="check-panel" aria-label="本课理解检查"><h2>本课理解检查</h2><p>能做出选择并解释维护代价，说明你理解了，不只是记住了分面这个词。</p><p class="practice-tip">先合上解析，写下你的决定、一个反例与理由，再对照答案。能复述只是起点，能发现规则缺口并说明变更影响才是目标。</p><div class="check-list"><label class="check-item"><input type="checkbox" data-check-id="03-orthogonal"><span>我能解释正交性，并指出一棵树承载多个独立维度时会发生什么。</span></label><label class="check-item"><input type="checkbox" data-check-id="03-limits"><span>我能用用户任务、稳定性和可变性判断一个候选维度该不该成为分面。</span></label><label class="check-item"><input type="checkbox" data-check-id="03-cardinality"><span>我能区分层级、受控枚举和普通描述字段，并说明各自能做什么。</span></label><label class="check-item"><input type="checkbox" data-check-id="03-spec"><span>我为每个分面写清了目的、取值来源、基数、适用范围、检索规则和负责人。</span></label><label class="check-item"><input type="checkbox" data-check-id="03-product"><span>我为至少 30 个真实或拟真素材设计了不多于五个分面，并写出三个检索任务验证它们。</span></label><label class="check-item"><input type="checkbox" data-check-id="03-practice"><span>我的练习成果写明了设计决定、一个反例或边界案例、变更后的影响；不是照抄参考答案。</span></label></div></section>
+      <div class="answer-key"><details><summary>本课参考答案要点</summary><div class="answer"><p>分面是独立维度，不是更细的标签堆叠；正交表示一个维度的改变不强迫其他维度改变。好的分面从用户的真实任务和素材差异出发，限定基数与适用范围，以必要的熵换取组合检索能力。层级适用于类型包含，枚举适用于有限状态，日期、版本、权利适合各自的结构，不应硬做标签。</p></div></details></div>
+      <div id="lesson-complete"></div>
+      <nav class="lesson-pagination" id="lesson-pagination" aria-label="课次导航"></nav>
+      <footer class="sources"><h2>延伸资料与阅读范围</h2><p class="source-guide"><strong>怎么用：</strong>卡片分类和树测试文章免费，先看任务与指标解释；Covert 的站点提供选摘/试读，完整书另行获取。不要为了读完整本书跳过本课练习。</p><ul><li><a href="https://www.nngroup.com/articles/card-sorting-definition/" target="_blank" rel="noopener noreferrer">Nielsen Norman Group: Card Sorting — Uncover Users’ Mental Models</a> · 免费文章。读它如何发现用户分组与用词，而不是让团队凭直觉定规范；可把卡片分类用于验证候选分面和标签命名。</li><li><a href="https://www.nngroup.com/articles/tree-testing/" target="_blank" rel="noopener noreferrer">Nielsen Norman Group: Tree Testing — Evaluate Menu Labels and Categories</a> · 免费文章。读任务设计与指标解读部分；理解层级和名称是否找得到需用真实任务验证，而不是只在文档里看起来整齐。</li><li><a href="https://howtomakesenseofanymess.com/" target="_blank" rel="noopener noreferrer">Abby Covert, How to Make Sense of Any Mess</a> · 作者在线书页与摘录，完整书可另购。适合在分面设计前读“Language”与“Categories”相关章节，练习用精确、可共享的语言描述混乱问题，不是严格的分类学标准教材。</li></ul></footer>
+    </article></main>
+  </div>
+  <noscript><p class="noscript-message">正文与课次链接无需脚本即可阅读。启用 JavaScript 后可使用进度记录、主题切换和检查清单。</p></noscript>
+  <footer class="site-footer"><div class="footer-inner"><p>标签系统设计课 · 静态离线教程，无外部依赖。</p><p><a href="../index.html">课程首页</a> · <a href="../README.md">使用说明</a></p></div></footer>
+  <script src="../assets/app.js" defer></script>
+</body>
+</html>

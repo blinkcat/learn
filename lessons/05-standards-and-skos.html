@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="第 05 课：用业务语言理解 SKOS、Z39.19、ISO 25964、DCMI、IPTC、CIDOC CRM 与 SHACL 分别解决哪一层问题。">
+  <title>05 从词表到标准 · 标签系统设计课</title>
+  <script>document.documentElement.classList.add("js");try { var savedTheme = localStorage.getItem("tag-atlas:theme"); if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme; } catch (error) {}</script>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-kind="lesson" data-page="05" data-root="../">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-tools"><button class="icon-button menu-toggle js-only" id="menu-toggle" type="button" aria-controls="course-sidebar" aria-expanded="false" aria-label="打开课程目录" title="课程目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    <a class="brand" href="../index.html" aria-label="返回课程首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h7.2l3.6 3.6a1.5 1.5 0 0 1 0 2.1L9.5 18.5H4Z"/><circle cx="8" cy="11.3" r=".9" fill="currentColor" stroke="none"/><path d="M13.3 8.7 19.1 5M13.3 15.3l5.8 3.7"/></svg></span><span class="brand-copy"><span class="brand-name">标签系统设计课</span><span class="brand-edition">TAG STUDIO · FIELD NOTES 01</span></span></a>
+    <div class="header-tools"><button class="icon-button js-only" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg></button></div>
+  </header>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
+  <div class="site-shell">
+    <aside class="course-sidebar" id="course-sidebar" aria-label="课程目录"><div class="sidebar-head"><h2 class="sidebar-title">Course map</h2><span class="sidebar-count" id="sidebar-count">9 课</span><button class="icon-button nav-close" id="nav-close" type="button" aria-label="关闭课程目录" title="关闭目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="progress-track" role="progressbar" aria-label="课程学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-bar></span></div><nav id="course-navigation" aria-label="课程章节"></nav><div class="sidebar-foot"><a href="../index.html#capstone">综合实践与验收</a><br>自评、清单、主题只保存在当前浏览器。<a href="../README.md">使用说明</a></div></aside>
+    <main class="page" id="main" tabindex="-1"><article class="lesson-shell">
+      <nav class="breadcrumb" aria-label="面包屑"><a href="../index.html">课程首页</a><span aria-hidden="true">/</span><span>模块 II · 让资产可被找到</span><span aria-hidden="true">/</span><span aria-current="page">第 05 课</span></nav>
+      <header class="lesson-header"><p class="eyebrow">模块 II · 标准与模型</p><h1>从词表到标准：先读懂，再借用</h1><p class="lead">标准不是用来证明系统更高级的徽章。每份标准只回答一类问题；弄错层次，会得到大量复杂语法却解决不了业务。先建立自己的词表模型，再认出哪些标准在说同一种语言。</p><div class="lesson-meta"><span class="meta-pill is-accent">约 25 分钟</span><span class="meta-pill">理论与实践映射</span><span class="meta-pill">产物：最小概念模型</span></div></header>
+      <p class="reading-meta">顶部细线仅表示页面滚动位置，不代表掌握程度。</p>
+      <div class="lesson-body">
+        <h2>术语难懂，先因为它把业务压缩成了规则</h2>
+        <p>SKOS 的全称是 Simple Knowledge Organization System，简单知识组织系统。它是表达词表的概念模型和交换标准，不是标签界面组件，也不是数据库引擎。SKOS 文档晦涩，一部分是因为它用 RDF、IRI、字面量、类与属性来定义模型，而读者可能还没想清楚业务对象。</p>
+        <p>如果你已经知道一个概念有稳定标识、多个语言标签、定义、上下位与关联关系，那么 SKOS 只是在给这些对象一套可跨系统交换的、机器可读的名字。反过来，从属性名背起很容易变成背语法：只记得 <code>broader</code>，不知道为什么不能用父标签表达任意关系；只看到 <code>exactMatch</code>，却不知道“跨词表同一概念”和“同一个词表内别名”是不同问题。</p>
+        <div class="table-wrap"><table><thead><tr><th>你已经理解的业务对象</th><th>SKOS 中常见的表达</th><th>不要误解为</th></tr></thead><tbody><tr><td data-label="你已经理解的业务对象">一组相互关联的词表或概念体系</td><td data-label="SKOS 中常见的表达">采购方案 <code>ConceptScheme</code>；概念可通过 <code>inScheme</code> 声明所属</td><td data-label="不要误解为">一张固定资产业务表；一个方案可有多个顶层概念，且并非所有关系都是树</td></tr><tr><td data-label="你已经理解的业务对象">一个概念</td><td data-label="SKOS 中常见的表达">Concept，以 IRI 标识</td><td data-label="不要误解为">一条素材或一个文件，也不是每次使用生成的新词条</td></tr><tr><td data-label="你已经理解的业务对象">不同语言的正式名称</td><td data-label="SKOS 中常见的表达"><code>skos:prefLabel</code>，带语言标记</td><td data-label="不要误解为">任意语言的唯一字符串；每语言至多一个优选标签，不同语言可以并存，规范对语言标记有条件</td></tr><tr><td data-label="你已经理解的业务对象">别名、音译、拼写变体</td><td data-label="SKOS 中常见的表达"><code>skos:altLabel</code></td><td data-label="不要误解为">可以直接删除的噪声；但也不应把每个旧词都无治理地塞进去</td></tr><tr><td data-label="你已经理解的业务对象">仅作搜索入口而不宜展示的叫法</td><td data-label="SKOS 中常见的表达"><code>skos:hiddenLabel</code> 等</td><td data-label="不要误解为">未经确认的错误或废弃概念的唯一去处</td></tr><tr><td data-label="你已经理解的业务对象">概念定义、用途补充说明</td><td data-label="SKOS 中常见的表达"><code>skos:definition</code>、<code>skos:scopeNote</code>、<code>skos:example</code> 等</td><td data-label="不要误解为">范围说明是对定义的一种互补补充，不是与定义互斥的另一套词义；法律合同和审批规则仍属于业务系统</td></tr><tr><td data-label="你已经理解的业务对象">上位、下位、相关</td><td data-label="SKOS 中常见的表达">直接的 <code>broader</code>、<code>narrower</code>、<code>related</code>；还有传递版 <code>broaderTransitive</code>/<code>narrowerTransitive</code></td><td data-label="不要误解为">所有关系可相互替代；<code>related</code> 不是层级，相关关系不允许与其上下位链重叠；传递层次可按需查询</td></tr><tr><td data-label="你已经理解的业务对象">不同词表间的关系</td><td data-label="SKOS 中常见的表达"><code>exactMatch</code>、<code>closeMatch</code> 等映射</td><td data-label="不要误解为">词表内部同义词；外部匹配说明两词表间的对齐，不等于非语言标签或自动同义审批</td></tr></tbody></table></div>
+        <p>SKOS 有很好的表达能力，但标准是工具，不是要求你做到哪一步。小团队用一个关系型词表模型完全能实现核心功能，将来需要交换时再导成 SKOS。若系统要对接多个外部知识库、保留 URI、对外提供链接数据，才需要认真考虑其映射与语义细节。</p>
+
+        <h2>名词相似但层次不同的标准们</h2>
+        <p>学习标准最有效的方式不是背编号，而是画清它们在“数据表示—规则治理—应用模型—交换协议”中的位置。</p>
+        <div class="table-wrap"><table><thead><tr><th>标准或规范</th><th>主要回答的问题</th><th>对你设计的影响</th></tr></thead><tbody><tr><td data-label="标准或规范"><strong>ANSI/NISO Z39.19</strong></td><td data-label="主要回答的问题">如何选择、格式表达、构建和管理单语受控词表</td><td data-label="对你设计的影响">指导优选词、同义、范围说明、层级与环境；不是具体数据库 schema</td></tr><tr><td data-label="标准或规范"><strong>ISO 25964</strong></td><td data-label="主要回答的问题">叙词表及其与其他词表互操作</td><td data-label="对你设计的影响">多语言、映射、关系与维护的高级原则；比入门教程更细，按问题查</td></tr><tr><td data-label="标准或规范"><strong>ISO 15836 / DCMI Terms</strong></td><td data-label="主要回答的问题">资源的通用描述属性：题名、创作者、主题、日期、权利等</td><td data-label="对你设计的影响">帮助定义可互操作的核心元数据字段，不替你设计业务分面和治理；纯元数据建模可看 DCMI Abstract Model</td></tr><tr><td data-label="标准或规范"><strong>IPTC Photo Metadata</strong></td><td data-label="主要回答的问题">新闻、图片及相关媒体如何描述创作者、说明、位置、使用权利等</td><td data-label="对你设计的影响">照片或媒体 DAM 常见的标准起点；区分嵌入字段与管理系统的扩展描述</td></tr><tr><td data-label="标准或规范"><strong>XMP / Exif</strong></td><td data-label="主要回答的问题">元数据怎样序列化进文件或伴随文件，如何交换</td><td data-label="对你设计的影响">影响读写、嵌入、同步与迁移边界；嵌入值不一定等于权威业务库</td></tr><tr><td data-label="标准或规范"><strong>CIDOC CRM</strong></td><td data-label="主要回答的问题">文化遗产领域中事件、对象、时间、地点、人物等复杂事件关系</td><td data-label="对你设计的影响">适合博物馆、档案与复杂 provenance 建模；对普通营销素材往往过重</td></tr><tr><td data-label="标准或规范"><strong>RDF / RDFS / OWL</strong></td><td data-label="主要回答的问题">如何以三元组表达数据，如何声明类和逻辑约束/推理</td><td data-label="对你设计的影响">语义网及跨系统集成的通用语言；不用它也能实现好的标签系统，OWL 更不是入门必修</td></tr><tr><td data-label="标准或规范"><strong>SHACL</strong></td><td data-label="主要回答的问题">如何声明并验证 RDF 数据满足哪些形状约束</td><td data-label="对你设计的影响">例如必填、基数、只允许某些类型取值；用于 RDF 约束时再学</td></tr></tbody></table></div>
+        <p>这些标准并非一套强制套件，也没有“学完所有编号即可设计好标签系统”的捷径。阅读时可以把问题分成三类：<strong>这个东西是什么</strong>（概念与本体）、<strong>关于它的什么被记录下来</strong>（元数据术语）、<strong>它如何被编码、校验与交换</strong>（RDF、XMP、API、JSON 等）。同一个概念可能用多种格式承载；同样，标准里也可能把不同类型的事实并列放在属性列表里，使用时依然要自己决定模型。阅读标准时还要区分三类陈述：标准条款明确要求的规范性规则、行业通行的实践、本教程为 DAM 设计提出的建议；后两类不能冒充第一款，也不要仅凭一家厂商概述判断规范全文。</p>
+
+        <h2>看一个 SKOS 概念片段（不是完整词表）</h2>
+        <p>下面把第 02 课的概念记录写成 SKOS Turtle 的<strong>教学片段</strong>。它为阅读服务，不要求现在会写 RDF；只需观察概念怎样获得 IRI、所属方案、名称、关系和词义说明。这个例子不声称是完整、可直接上线或已通过校验器检查的词表：它只展示核心概念，没有定义所有外部实体，也没有业务审批/发布记录。</p>
+        <div class="code-block"><div class="code-head"><span>非完整示范 · SKOS Turtle 片段，已声明方案与两个相关概念，非完整发行词表</span><button class="copy-button js-only" type="button">复制</button></div><pre><code>@prefix ex: &lt;https://example.org/tourism/&gt; .
+@prefix skos: &lt;http://www.w3.org/2004/02/skos/core#&gt; .
+
+ex:TourismVocab a skos:ConceptScheme ;
+    skos:hasTopConcept ex:CityNightRun .
+
+ex:CityNightRun a skos:Concept ;
+    skos:inScheme ex:TourismVocab ;
+    skos:prefLabel "城市夜跑活动"@zh .
+
+ex:NightRun a skos:Concept ;
+    skos:inScheme ex:TourismVocab ;
+    skos:prefLabel "滨江夜跑"@zh ;
+    skos:altLabel "夜跑滨江"@zh , "Binjiang Night Run"@en ;
+    skos:definition "由滨江文旅局主办的城市夜跑活动。"@zh ;
+    skos:scopeNote "此处用于九月的官方城市夜跑；不把日常跑步训练归入该概念。"@zh ;
+    skos:broader ex:CityNightRun ;
+    skos:related ex:LightShow .
+
+# 教学占位：仅让 related 的目标有可读名称，不是完整的外部概念
+ex:LightShow a skos:Concept ;
+    skos:inScheme ex:TourismVocab ;
+    skos:prefLabel "滨江灯光秀"@zh .</code></pre></div>
+        <p>注意几个细节。第一，ID 是 Web IRI，不依赖中文或英文名称；第二，标签带语言，<code>altLabel</code> 是被认可的别名；第三，<code>definition</code> 说明概念是什么，<code>scopeNote</code> 是补充性的用途/范围说明，二者可以互补而不互相替代；第四，<code>broader</code> 给出约定方向，<code>narrower</code> 是反方向，不必手工维护两份，若还要查多级层次可用传递属性或带访问集合的查询；第五，片段用 <code>inScheme</code> 把三个概念归入旅游词表。示例把 <code>LightShow</code> 简化成词表内的占位概念；真实在线词表也可能把它连到外部 URI。若把说明用于独立的法律或审批规则，应另建记录，不能假设 <code>scopeNote</code> 或 <code>altLabel</code> 能自动执行权限、有效期或语言唯一性条件。SKOS 规范还有语言标记和语义完整性条件，发布前应使用适合的工具校验，而不是拿这段教学片段当合规证明。</p>
+        <p>也不要误以为 SKOS 能表达所有规则。例如“一个资产在某分面最多选三个值”是对应用数据的基数约束，不是概念关系；“未批准不能出现在正式渠道”是工作流规则；“2028 年 4 月到期”是可计算日期，不是字符串别名。RDFS/OWL 可以声明类型、逻辑与推理，SHACL 可检查 RDF 数据的形状与基数，但选型应取决于系统实际需要，而非试图把一切业务规则塞进一个标准。</p>
+
+        <h2>《Introduction to Controlled Vocabularies》与 SKOS 如何一起学</h2>
+        <p>这两者不是替代关系。Patricia Harpring 的 Getty 教材用相对日常的语言解释为什么有受控词表、什么是概念、如何区分同义与等级、如何规划多语言和数据维护，是理解“为什么”的入口。SKOS Primer 和 Reference 则是把已经理解的模型落到交换规范，是理解“机器怎样表示和互通”的入口。若第一遍 SKOS 让你失去方向，先回到教材和本课的表格，再做映射；不要为了一个属性名卡一周。</p>
+        <p>元数据标准同理。先读 DCMI 或 IPTC 的用途和字段语义，从中挑与本业务有关的少量属性。一个新闻图片 DAM 可能大量借用 IPTC 的人物、地点、版权和使用条款字段；一个企业内部素材库可能只需要少量 DCMI 类属性加自定义业务分面。标准的存在不是要求你全部实现，而是提供可理解、可映射的公共词汇，避免每次重新发明含义。</p>
+
+        <h2>判断练习：为你的项目选标准</h2>
+        <p>你正在给一个约两万条素材的区域文旅素材库建标签系统。已知需求：① 编辑按主题、活动、地区、受众查图；② 需要把公司词表和另一家合作机构的词表对齐；③ 图像文件要送第三方审核，需要携带基本拍摄和权利说明；④ 要管理每个版本的授权和审批；⑤ 想给素材做“可商用”查询。请分别指出哪些问题涉及词表模型、元数据标准、权利记录或应用约束，并说明是否需要引入 OWL 或完整的 RDF 数据库。</p>
+        <details><summary>展开：一种稳妥选型</summary><div class="answer"><p>① 词表与业务分面模型优先，未必马上需要语义网技术；② 需要稳定的概念 ID、映射与版本治理，SKOS 可作为交换参考；③ IPTC Photo Metadata 与 XMP 可作图片描述和交换参考，具体嵌入范围看工作流；④ 授权与审批是应用中的业务对象，需要状态、版本和证据，不应只放 SKOS；⑤ “可商用”是结合权利条款、地域、期限和用途的判断结果，不是单个受控标签。若现阶段只在本库检索，关系型数据库加约束和导出即可，不必因标准中出现 RDF 就上图数据库。只有跨机构开放语义、链接复用或需要本体推理时才评估 RDF/OWL 的投入。</p></div></details>
+        <details><summary>追问：SKOS 中的 “related” 能表示“某素材属于某项目”吗？</summary><div class="answer"><p>通常不适合直接这样表达。<code>related</code> 是概念之间的关联，不是资产实例与项目实体之间的业务归属。资产与项目的关联应是应用关系，可能携带角色、年份、状态等属性。即使两个概念间确有语义关联，也应先判断是否为更具体的上位、下位、映射或普通应用关系，避免一个泛化关系吞掉不同含义。</p></div></details>
+
+        <h2>本课留下的东西</h2>
+        <p>标准学习可以分成三层：先知道要解决的问题，再能读懂模型，最后才决定采用哪种形式化表示。对多数业务系统来说，关系型概念表加别名、关系表、状态和版本已能实现核心价值；SKOS 是重要的长期交换与语义模型资源，不是初始化的入场券。选标准时写下一句“它替我们解决哪一个具体问题”，是防止过度设计最好的测试。</p>
+        <div class="callout is-green"><p class="callout-title">带着这个问题进入下一课</p><p>词表、分面和元数据都只是表示。用户最终在界面上输入、点选和过滤，怎样把他们的意图准确映射为这些条件，又不制造不可见的黑盒？下一课看检索、分面导航与自然语言查询。</p></div>
+      </div>
+      <section class="check-panel" aria-label="本课理解检查"><h2>本课理解检查</h2><p>目标是看懂并做取舍，而不是背 RDF 语法。</p><p class="practice-tip">先合上解析，写下你的决定、一个反例与理由，再对照答案。能复述只是起点，能发现规则缺口并说明变更影响才是目标。</p><div class="check-list"><label class="check-item"><input type="checkbox" data-check-id="05-skos"><span>我能用自己的话解释 Concept、prefLabel、altLabel、scopeNote、broader 与 related 在业务上分别做什么。</span></label><label class="check-item"><input type="checkbox" data-check-id="05-boundary"><span>我能区分同义词、上下位、相关和外部词表映射，并知道它们不是同一个关系。</span></label><label class="check-item"><input type="checkbox" data-check-id="05-standards"><span>我能说出 SKOS、Z39.19、DC/DCMI、IPTC、RDF/OWL 各解决哪一层问题。</span></label><label class="check-item"><input type="checkbox" data-check-id="05-constraints"><span>我知道基数、必填、权限和日期比较等业务规则应放在应用或约束层，不能靠词表标准自动实现。</span></label><label class="check-item"><input type="checkbox" data-check-id="05-product"><span>我把自己的一个概念及其名称、定义、范围、上下位和相关映射成教学用 SKOS 片段，并标出哪些管理信息需要另存。</span></label><label class="check-item"><input type="checkbox" data-check-id="05-practice"><span>我的练习成果写明了设计决定、一个反例或边界案例、变更后的影响；不是照抄参考答案。</span></label></div></section>
+      <div class="answer-key"><details><summary>本课参考答案要点</summary><div class="answer"><p>SKOS 是知识组织系统的概念表达与交换标准；Z39.19 是词表构建管理指南；DCMI Terms 是通用资源描述属性；IPTC/XMP 解决媒体描述和封装；OWL 是本体/逻辑表达能力，SHACL 用于验证 RDF 数据形状。同义词是一个概念内的名称关系，上下位是类型层级，相关只是关联，外部匹配是跨词表对齐。业务事实和工作流留在应用层。</p></div></details></div>
+      <div id="lesson-complete"></div>
+      <nav class="lesson-pagination" id="lesson-pagination" aria-label="课次导航"></nav>
+      <footer class="sources"><h2>延伸资料与阅读范围</h2><p class="source-guide"><strong>怎么用：</strong>先精读 SKOS Primer 的概念、标签、语义关系和映射章节；Reference 当字典按属性查阅。DCMI Terms 和 IPTC 用户指南可免费阅读，CIDOC CRM 仅在馆藏/复杂事件建模时深入；SHACL 在采用 RDF 约束时再看。标准全文与教材全文不要求一次读完。</p><ul><li><a href="https://www.w3.org/TR/skos-primer/" target="_blank" rel="noopener noreferrer">W3C: SKOS Simple Knowledge Organization System Primer</a> · 免费。第二次阅读时重点看第 2–5 节：概念、标签、语义关系与映射；将本课表格对照实际属性。可跳过 RDF 常识之后的高级扩展，遇到不懂的语法先看结构，不要求一次读懂全部。</li><li><a href="https://www.w3.org/TR/skos-reference/" target="_blank" rel="noopener noreferrer">W3C: SKOS Simple Knowledge Organization System Reference</a> · 免费规范，供查阅使用。需要确认某属性的域、值范围、互斥或语义时再查对应章节，不要求顺序通读。</li><li><a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/" target="_blank" rel="noopener noreferrer">DCMI Metadata Terms</a> · 免费标准词汇。先看标题、创建者、日期、主题、权利、格式等常见属性，了解哪些可借用，哪些需要本地扩展。</li><li><a href="https://iptc.org/std/photometadata/documentation/userguide/" target="_blank" rel="noopener noreferrer">IPTC Photo Metadata User Guide</a> · 实务用户指南。浏览结构、图片元数据字段及权利使用条款相关章节，不要求一次读完整份规范。</li><li><a href="https://www.cidoc-crm.org/" target="_blank" rel="noopener noreferrer">CIDOC CRM</a> · 官方资源主页。仅做馆藏、文化事件或复杂 provenance 建模时精读入门材料；普通内容 DAM 可先了解其事件中心思想。</li><li><a href="https://www.w3.org/TR/shacl/" target="_blank" rel="noopener noreferrer">W3C: Shapes Constraint Language (SHACL)</a> · 免费规范。准备以 RDF 表达数据且需要校验时阅读；只想用关系库实现时不必先学。</li></ul></footer>
+    </article></main>
+  </div>
+  <noscript><p class="noscript-message">正文与课次链接无需脚本即可阅读。启用 JavaScript 后可使用进度记录、主题切换和检查清单。</p></noscript>
+  <footer class="site-footer"><div class="footer-inner"><p>标签系统设计课 · 静态离线教程，无外部依赖。</p><p><a href="../index.html">课程首页</a> · <a href="../README.md">使用说明</a></p></div></footer>
+  <script src="../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="第 06 课：从召回率、准确率和分面导航，到自然语言、AI 与查询构建器如何围绕可验证的查询对象协作。">
+  <title>06 检索与界面 · 标签系统设计课</title>
+  <script>document.documentElement.classList.add("js");try { var savedTheme = localStorage.getItem("tag-atlas:theme"); if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme; } catch (error) {}</script>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-kind="lesson" data-page="06" data-root="../">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-tools"><button class="icon-button menu-toggle js-only" id="menu-toggle" type="button" aria-controls="course-sidebar" aria-expanded="false" aria-label="打开课程目录" title="课程目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    <a class="brand" href="../index.html" aria-label="返回课程首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h7.2l3.6 3.6a1.5 1.5 0 0 1 0 2.1L9.5 18.5H4Z"/><circle cx="8" cy="11.3" r=".9" fill="currentColor" stroke="none"/><path d="M13.3 8.7 19.1 5M13.3 15.3l5.6 3.7"/></svg></span><span class="brand-copy"><span class="brand-name">标签系统设计课</span><span class="brand-edition">TAG STUDIO · FIELD NOTES 01</span></span></a>
+    <div class="header-tools"><button class="icon-button js-only" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg></button></div>
+  </header>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
+  <div class="site-shell">
+    <aside class="course-sidebar" id="course-sidebar" aria-label="课程目录"><div class="sidebar-head"><h2 class="sidebar-title">Course map</h2><span class="sidebar-count" id="sidebar-count">9 课</span><button class="icon-button nav-close" id="nav-close" type="button" aria-label="关闭课程目录" title="关闭目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="progress-track" role="progressbar" aria-label="课程学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-bar></span></div><nav id="course-navigation" aria-label="课程章节"></nav><div class="sidebar-foot"><a href="../index.html#capstone">综合实践与验收</a><br>自评、清单、主题只保存在当前浏览器。<a href="../README.md">使用说明</a></div></aside>
+    <main class="page" id="main" tabindex="-1"><article class="lesson-shell">
+      <nav class="breadcrumb" aria-label="面包屑"><a href="../index.html">课程首页</a><span aria-hidden="true">/</span><span>模块 II · 让资产可被找到</span><span aria-hidden="true">/</span><span aria-current="page">第 06 课</span></nav>
+      <header class="lesson-header"><p class="eyebrow">模块 II · 检索与界面</p><h1>检索与界面：把意图变成可检查的条件</h1><p class="lead">一个搜索框里输入的自然语言再聪明，也不能替用户做所有决定。好的检索体验既给得出建议，也让用户看得到、改得了系统到底在找什么。</p><div class="lesson-meta"><span class="meta-pill is-accent">约 24 分钟</span><span class="meta-pill">理论与实践设计</span><span class="meta-pill">产物：查询对象与流程</span></div></header>
+      <p class="reading-meta">顶部细线仅表示页面滚动位置，不代表掌握程度。</p>
+      <div class="lesson-body">
+        <h2>先区分“能搜到”与“搜得准”</h2>
+        <p>信息检索里最有用的起点不是算法名，而是两个基本指标：<strong>召回率（recall）</strong>关注所有相关素材里你找到了多少，<strong>精确率（precision）</strong>关注搜出的结果里多少真的相关。两者常互相拉扯：把“活动”标签的全部后代都带出来，召回率变高，却可能把“公司年会”混进“户外运动活动”；只搜索精确的“滨江夜跑”字符串很准，却漏掉用别名“夜跑滨江”标过的那张图。</p>
+        <div class="formula">召回率 = 找到的相关结果 / 全部相关结果　　·　　精确率 = 找到的相关结果 / 返回的全部结果</div>
+        <p>这不是只对统计学家有价值的公式。它直接指导标签设计：如果任务强调“别漏掉可用素材”，需要较宽的继承、别名与多角色覆盖，并接受更多人工筛选；如果只是找“可立即发布的已批准素材”，则精确和权限正确更重要，绝不能为了多召回一个相关图而返回授权过期的版本。你的查询行为必须匹配任务损失。</p>
+        <p>当用户觉得搜索难用，至少有四类原因：<strong>词表问题</strong>（同义词未收录、术语缺失）；<strong>元数据问题</strong>（素材未标、层级挂错、字段错放）；<strong>查询翻译问题</strong>（“夏天的图”被误当作拍摄月份或把绘画当照片）；<strong>界面问题</strong>（不知道有哪些筛选，选项太多无法找到）。换一个更漂亮的搜索框不会自动解决前两类。</p>
+
+        <h2>分面导航：让用户边看边形成问题</h2>
+        <p>传统关键词查询要求用户先把问题说清楚。分面浏览允许用户从当前结果集看到可选维度与对应数量，再逐步缩小范围。比如搜“新品”返回 300 条，右侧显示地区、用途、素材类型等面，选择“竖版”后剩 84 条，接着选“小红书”变 21 条。用户不是提前写好完美布尔表达式，而是在反馈中修改问题。</p>
+        <p>设计分面导航有几个容易忽视但影响很大的规则：</p>
+        <ul><li><strong>计数要有上下文。</strong> 当前多选之间是 OR 还是 AND？分面内多选通常是“任一匹配”，不同分面之间通常是 AND；计数应显示在什么条件下增加多少结果，而不是模糊的数字。</li><li><strong>结构要稳定。</strong> 理想的分面位置和名称不应每次搜索剧烈跳动，否则用户难以形成位置记忆；某些动态分面可以按有值情况显示，但核心高价值分面应稳定。</li><li><strong>容得下零结果。</strong> 零结果不只能道歉，可以展示是哪个条件导致为 0，允许一键放宽，或提示“此渠道尚无已批准素材”。</li><li><strong>显示值而非模型术语。</strong> 用户选的是“面向学生”或“秋季活动”，而不是 <code>audience_grade=2</code>。概念 ID 留给后台，不要让机器词表污染界面。</li></ul>
+        <p>分面面板不是“越多筛选项越强大”。当几百个标签全部平铺时，它只是换了样子的混乱词表。每个分面须有可信的受控词表或明确的取值来源，支持搜索值、显示已选条件、可清除，并在没有可靠数据时显示缺失而不是假装完整。</p>
+
+        <h2>查询构建器、查询语言与自然语言</h2>
+        <p>查询构建器是帮助用户选择字段/分面、关系、值并可视化组合的界面。它的优点是可发现、可编辑、结果可解释，适合熟悉结构但不想手打语法的人。缺点也明确：复杂组合容易出现多层嵌套；字段很多时表单很长；自由描述“看起来像去年秋天拍的、暖色但不喜庆”很难靠点击从零构造。</p>
+        <p>自然语言则擅长发起、表达模糊诉求和节省输入。但“自然语言解析”不是神奇新搜索范式，它必须做到下面几件事才算可靠：</p>
+        <ol><li><strong>把句子拆成可验证的约束。</strong> 对“找去年在广州拍的已批准汽车项目竖版图”，产出项目、拍摄年份、地区、审批状态、方向或分面条件。不能只给结果列表而不说明如何筛的。</li><li><strong>依据实际数据词汇映射。</strong> 模型应拿到当前分面、受控词表、可用别名和字段定义作为上下文，给出候选概念 ID，而不是凭语言常识猜“广州”一定是某个标签。</li><li><strong>暴露不确定性和歧义。</strong> “上市”是新车发布项目还是股票上市？“适合夏天”是拍摄时间、主题、还是视觉风格？需要保留多个解释、追问，或显示待确认条件。</li><li><strong>不伪造业务事实。</strong> 权限、审批状态、有效期要么由结构化过滤查询，要么标为无法判断；“看起来可商用”不能替代授权记录。检索结果应能回到元数据和原条款。</li><li><strong>结果可编辑、可复现。</strong> 解析成的条件要出现在界面中供增删改；用户把“6 月”改为“7 月”，或把“学生”从受众分面移除，都要直接更新查询，不重写整段自然语言。</li></ol>
+        <p>适合新系统的结构是：<strong>自然语言与自由输入作为发起入口，受控分面作为解释与补全的结构，结构化查询作为执行层，保存查询作为复用手段。</strong>用稳定、明确的查询对象表示条件；输入法只是前端。内部无需一定手写 SQL；用参数化条件树、JSON 或安全的查询 DSL 都行，不能让语言模型生成未经校验的原始 SQL/执行代码去操作数据。</p>
+        <div class="code-block"><div class="code-head"><span>教学示意 · 一个可编辑、可检查的查询对象</span><button class="copy-button js-only" type="button">复制</button></div><pre><code>{
+  "version": 1,
+  "or": [
+    {"facet": "project", "concept": "prj-new-car-launch"},
+    {"facet": "product", "concept": "carelectric-2026"}
+  ],
+  "and": [
+    {"facet": "region", "concept": "geo-guangzhou"},
+    {"facet": "status", "values": ["approved"], "scope": "version"},
+    {"field": "date_taken", "gte": "2026-01-01", "lt": "2027-01-01"}
+  ],
+  "not": [
+    {"facet": "usage", "concept": "internal-training"}
+  ]
+}</code></pre></div>
+        <p>这个 JSON 不是某个标准或要求你照抄的 API。它强调查询应携带概念 ID 或明确字段值、作用层级和比较规则，并可由不同入口共同生成。自然语言解释器或查询构建器都编辑同一棵树；服务端再把它参数化编译成 SQL 或搜索条件。查询对象有版本，保存后可复现，标签日后重命名也不应破坏它。</p>
+        <div class="callout is-amber"><p class="callout-title">语义搜索与受控查询不是同一层</p><p>向量检索可以回应“找类似这张图氛围的素材”或“秋天野餐那种感觉”，适合基于嵌入的相似度和内容探索。但它返回的是概率相关，不会自动理解“仅线上、授权至明年”的业务范围。好的系统可以混合：先用受控分面严格限定权限、地区、项目，再在该候选集内用适度语义排序或扩展；对什么都模糊的查询，展示相关度来源和可撤销范围。</p></div>
+
+        <h2>TagStudio 的现实：语法查询可留作高级入口</h2>
+        <p>当前 TagStudio 用同一搜索框解析带标签、路径、类型和字段的简单查询。裸词默认是标签约束，多词默认 AND；“活动 上海”要求同时拥有两标签。<code>AND</code>、<code>OR</code>、<code>NOT</code> 和括号可组合，标签名有空格需引号转义。<code>field:</code> 查文本或日期字段内容，日期示例是前缀式文本匹配，不是任意区间比较器；<code>path:</code>、<code>filetype:</code>、<code>mediatype:</code> 分别查路径、扩展名和粗分类。标签建议中的“包含匹配”与文件标签检索的“整词+别名匹配”是两条路径，详见第 08 课。</p>
+        <p>父标签的检索不是由用户输入关系，而是系统在编译查询时自动展开：如果搜索某个父标签值，它会取该标签及所有后代对应的实际条目。别名和简称也在匹配时被解析；若多个独立标签共享同一名称，查询可能命中多个概念，这一点需要受控系统在概念层面提供更明确的上下文。核心实现见 <code>src/tagstudio/core/query_lang/parser.py</code> 与 <code>src/tagstudio/core/library/alchemy/visitors.py</code>，而实际标签查找与后代扩展位于 <code>src/tagstudio/core/library/alchemy/library.py</code>、<code>tag_cache.py</code>。</p>
+        <p>这种语法适合自动化、精确复现和高级用户，但普通用户面对的是“必须记住关键词前缀、引号、组合优先级”的高门槛。更好的做法不是删掉查询语言，而是在上面加：可视化分面构建器；自然语言转条件树；将条件以可删除的筛选芯片呈现；显示结果数与命中原因；提供保存查询和分享。TagStudio 自身文档也提示搜索栏会改造成更易接近的界面，因此不要把语法细节误认作未来长期不变的 UX。</p>
+
+        <h2>判断练习：为一个自然语言请求设计反馈</h2>
+        <p>用户输入：“找去年上海车展的竖图，最好是橙色车，能发小红书。”有三条海报：一条 2025 上海车展橙色竖图但授权仅限线下，一条 2026 上海车展蓝色横图，一条 2025 杭州车展橙色竖图。系统应怎样反馈，而不是默默给一个结果？</p>
+        <details><summary>展开：一种可解释的交互</summary><div class="answer"><p>先把“去年”解析为当前业务时区的 2025 年（明确显示假设），把“上海车展”映射到概念 ID 或请求确认，把“竖图”变成尺寸/方向条件，“小红书”对应使用渠道。展示条件：“2025 年｜上海车展｜竖版｜橙色｜渠道：小红书”。筛选渠道和可用权限后，只有线下授权的图不应被标为可发小红书；它可显示为“权限不匹配”的建议项，并给出原授权记录入口，而不是软化为相关结果。没有结果时说明是哪些条件冲突，允许放宽“橙色”这类推荐偏好，但不放宽硬许可约束。“最好”是软偏好，不应等同必须。</p></div></details>
+        <details><summary>追问：如果模型把“去年”解析错，用户能否快速纠正？</summary><div class="answer"><p>能。条件芯片应显示具体范围 2025-01-01 至 2025-12-31，并为时间提供快捷“改为今年 / 最近十二个月”等操作；更改后直接重查。解析日志可保存在系统侧用于诊断，但用户不应需要读提示词才能管理自己的查询。</p></div></details>
+
+        <h2>本课留下的东西</h2>
+        <p>检索界面不是“输入越智能越好”，而是让用户的意图变成他们能检查、能修改的条件，再以符合任务风险的方式匹配。在词表层保证同义词和关系接近真实；在执行层把硬约束和软偏好分开；在界面层展示命中、缺失和替代。AI 能降低起步成本，但受控词表、概念 ID 和权限记录仍是可靠性的来源。</p>
+        <div class="callout is-green"><p class="callout-title">带着这个问题进入下一课</p><p>现在标签系统已经能使用，但人会离职、项目会结束、字词会升级、许可会到期。谁批准改变？旧数据如何保留又继续可理解？下一课从技术转向治理，设计词表的长期维护。</p></div>
+      </div>
+      <section class="check-panel" aria-label="本课理解检查"><h2>本课理解检查</h2><p>试着用一个标签或界面决策说明每一项。</p><p class="practice-tip">先合上解析，写下你的决定、一个反例与理由，再对照答案。能复述只是起点，能发现规则缺口并说明变更影响才是目标。</p><div class="check-list"><label class="check-item"><input type="checkbox" data-check-id="06-metrics"><span>我能用召回率与精确率解释继承展开或别名合并的收益和代价，并匹配不同任务。</span></label><label class="check-item"><input type="checkbox" data-check-id="06-facets"><span>我能设计分面筛选的值计数、单选/多选关系和零结果处理，而不只是堆一个侧栏。</span></label><label class="check-item"><input type="checkbox" data-check-id="06-query"><span>我能写出一个带概念 ID、字段和约束的查询对象，并解释它如何由自然语言或构建器共同生成。</span></label><label class="check-item"><input type="checkbox" data-check-id="06-ai"><span>我能指出自然语言解析中需要展示的不确定性，以及哪些权限事实不能交给模型猜测。</span></label><label class="check-item"><input type="checkbox" data-check-id="06-product"><span>我完成了一个从自然语言到可编辑条件的流程草图，并定义了至少三种失败反馈。</span></label><label class="check-item"><input type="checkbox" data-check-id="06-practice"><span>我的练习成果写明了设计决定、一个反例或边界案例、变更后的影响；不是照抄参考答案。</span></label></div></section>
+      <div class="answer-key"><details><summary>本课参考答案要点</summary><div class="answer"><p>召回率关心是否漏掉，精确率关心混入多少；任务对漏检和误检的容忍度决定策略。分面通过可见值和逐步过滤支持探索，应将布尔语义、计数上下文和零结果解释清楚。自然语言、构建器与语法应共享可执行的查询表示；模型负责建议映射，受控概念与权限事实来自可信数据，所有解析结果可编辑、可纠正、可复现。</p></div></details></div>
+      <div id="lesson-complete"></div>
+      <nav class="lesson-pagination" id="lesson-pagination" aria-label="课次导航"></nav>
+      <footer class="sources"><h2>延伸资料与阅读范围</h2><p class="source-guide"><strong>怎么用：</strong>Hearst 作者页先浏览搜索用户界面与分面导航章节；NN/g 两篇作为快速实践阅读；Clipboard API 只在需要实现复制按钮时查阅。</p><ul><li><a href="https://searchuserinterfaces.com/book/" target="_blank" rel="noopener noreferrer">Marti Hearst, Search User Interfaces</a> · 作者公开的在线书页。选读关于分面搜索、查询制定与搜索界面的章节；理解界面如何支持探索和反馈，不把十多年前的具体产品当作现状。</li><li><a href="https://www.nngroup.com/articles/card-sorting-definition/" target="_blank" rel="noopener noreferrer">Nielsen Norman Group: Card Sorting — Uncover Users’ Mental Models</a> · 可用卡片分类验证用户是否按你设想的分面来找、会使用哪些名字；和树测试互补，关注任务而不是模型完整性。</li><li><a href="https://www.nngroup.com/articles/tree-testing/" target="_blank" rel="noopener noreferrer">Nielsen Norman Group: Tree Testing — Evaluate Menu Labels and Categories</a> · 用它检验自己的分类与命名是否可被找到，重点读如何定义任务、直接度与成功标准。</li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API" target="_blank" rel="noopener noreferrer">MDN: Clipboard API</a> · 可选技术延伸。理解本地文件页面可能的权限限制，以及为什么本教程为复制按钮提供了文本选择的降级路径；不是检索理论资料。</li></ul></footer>
+    </article></main>
+  </div>
+  <noscript><p class="noscript-message">正文与课次链接无需脚本即可阅读。启用 JavaScript 后可使用进度记录、主题切换和检查清单。</p></noscript>
+  <footer class="site-footer"><div class="footer-inner"><p>标签系统设计课 · 静态离线教程，无外部依赖。</p><p><a href="../index.html">课程首页</a> · <a href="../README.md">使用说明</a></p></div></footer>
+  <script src="../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="第 04 课：在 DAM 中定位标签。区分资产、文件与版本，理解四类元数据、授权记录和生命周期，避免所有信息都变成标签。">
+  <title>04 在 DAM 中定位标签 · 标签系统设计课</title>
+  <script>document.documentElement.classList.add("js");try { var savedTheme = localStorage.getItem("tag-atlas:theme"); if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme; } catch (error) {}</script>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-kind="lesson" data-page="04" data-root="../">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-tools"><button class="icon-button menu-toggle js-only" id="menu-toggle" type="button" aria-controls="course-sidebar" aria-expanded="false" aria-label="打开课程目录" title="课程目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    <a class="brand" href="../index.html" aria-label="返回课程首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h7.2l3.6 3.6a1.5 1.5 0 0 1 0 2.1L9.5 18.5H4Z"/><circle cx="8" cy="11.3" r=".9" fill="currentColor" stroke="none"/><path d="M13.3 8.7 19.1 5M13.3 15.3l5.8 3.7"/></svg></span><span class="brand-copy"><span class="brand-name">标签系统设计课</span><span class="brand-edition">TAG STUDIO · FIELD NOTES 01</span></span></a>
+    <div class="header-tools"><button class="icon-button js-only" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg></button></div>
+  </header>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-bar"></span></div>
+  <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
+  <div class="site-shell">
+    <aside class="course-sidebar" id="course-sidebar" aria-label="课程目录"><div class="sidebar-head"><h2 class="sidebar-title">Course map</h2><span class="sidebar-count" id="sidebar-count">9 课</span><button class="icon-button nav-close" id="nav-close" type="button" aria-label="关闭课程目录" title="关闭目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="progress-track" role="progressbar" aria-label="课程学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-bar></span></div><nav id="course-navigation" aria-label="课程章节"></nav><div class="sidebar-foot"><a href="../index.html#capstone">综合实践与验收</a><br>自评、清单、主题只保存在当前浏览器。<a href="../README.md">使用说明</a></div></aside>
+    <main class="page" id="main" tabindex="-1"><article class="lesson-shell">
+      <nav class="breadcrumb" aria-label="面包屑"><a href="../index.html">课程首页</a><span aria-hidden="true">/</span><span>模块 II · 让资产可被找到</span><span aria-hidden="true">/</span><span aria-current="page">第 04 课</span></nav>
+      <header class="lesson-header"><p class="eyebrow">模块 II · 元数据与资产</p><h1>在 DAM 中定位标签</h1><p class="lead">标签只描述资产的某些方面。真正让一个素材被正确找到、合法使用并持续维护的，是它周围的主文件、版本、结构化字段、权利记录和工作流程。</p><div class="lesson-meta"><span class="meta-pill is-accent">约 20 分钟</span><span class="meta-pill">理论与业务建模</span><span class="meta-pill">产物：元数据落点表</span></div></header>
+      <p class="reading-meta">顶部细线仅表示页面滚动位置，不代表掌握程度。</p>
+      <div class="lesson-body">
+        <h2>一张海报不等于一个文件</h2>
+        <p>市场团队说“把春季新品海报发给我”，这句话指向的可能是一个概念、一个可商用授权、一个经过审批的版本和某个格式的成品。磁盘上的 <code>poster-final-v7.png</code> 只是其中一种呈现。数字资产管理（DAM）管理的对象是<strong>资产</strong>：拥有稳定身份、有意义描述与使用价值的数字内容；文件是承载资产的一种或多种物理实现。</p>
+        <p>当需要多次修改时，这个区分非常实际。同一主视觉的中文版和英文版，可以是同一作品的不同表达；其中中文版经历“初稿 → 法务修订 → 最终批准”的不同修订版本；同一修订又交付为微信用 PNG 和印刷用 CMYK TIFF 等文件。如果把每个文件都当独立资产，标签必须重复维护，也无法回答“这个素材现在有没有合法可发布的版本”。如果只有一个概念，又会把创作修订、文案语言和文件规格混在一起。较稳妥的建模是保留四个可能分离的层次：<strong>作品或资产</strong>保存内容身份与共享描述；<strong>表达</strong>是某一语言、改编或呈现方式；<strong>版本</strong>记录某条表达线上一次具体修订；<strong>文件或载体</strong>是某种格式、编码、规格的交付实现。</p>
+        <div class="flow"><div class="flow-step"><b>作品 / 资产</b><span>春季新品主视觉 · 稳定 ID</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-step"><b>表达</b><span>中文竖版 &amp; 英文竖版</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-step"><b>版本</b><span>中文 v7 法务通过版</span></div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-step"><b>文件 / 分发</b><span>v7 PNG、v7 印刷 TIFF</span></div></div>
+        <p>这些层次在日常项目里经常压扁：小团队完全可以一张主图一个记录、把格式当字段，不必强上复杂标准。但一旦不同语言、不同剪辑或不同地区必须分别审批，或版权按表达授权而技术规格按文件变化，就不能继续压成“一个资产一层版本”。例如法务批准的可以是“中文竖版第七次修订的创作内容”，而印刷厂需要知道同一修订生成的 TIFF 是否有正确色彩配置；批准内容不等于批准每个衍生交付文件。主题、用途、内容类型等概念可在作品层共享；审批与权利则必须写清作用于表达、修订还是某个文件。版本的变更历史、责任人与状态应进模型和工作流，不属于普通标签。</p>
+
+        <h2>四类元数据：先分类，再决定载体</h2>
+        <p>元数据是描述、说明或管理数据的结构化信息。课程入门常用四类划分来审视你的模型，而不是要求每类独立建表：</p>
+        <div class="concept-grid"><article class="concept-card"><p class="concept-label">DESCRIPTIVE</p><h3>描述性元数据</h3><p>用于发现、识别与理解：标题、主题、人物、地点、内容摘要、系列、关键词。标签和受控词表主要在这里发挥作用。</p></article><article class="concept-card"><p class="concept-label">TECHNICAL</p><h3>技术性元数据</h3><p>描述文件或实现：MIME 类型、尺寸、时长、色彩空间、分辨率、编码、拍摄参数。通常由扫描、解析或采集工具生成，应可校验。逻辑表达可记录语言、时长版本等描述特征，但具体分辨率未必适用于所有实现。</p></article><article class="concept-card"><p class="concept-label">ADMINISTRATIVE</p><h3>管理性元数据</h3><p>用于管理流程和证据：创建者、来源、添加日期、审批状态、保留期限、所有者。权利与使用权限常单列为权利元数据；它们共享管理用途，但法律与可执行范围需要可核查记录。</p></article><article class="concept-card"><p class="concept-label">RIGHTS / STRUCTURAL</p><h3>权利与结构性元数据</h3><p>权利范围、地区、期限、许可依据，以及版本关系、章节与组成、文件与资产关系。它们回答“我能怎么用”，或说明各部分如何组成整体。</p></article></div>
+        <p>分类之间会重叠。标题既描述内容也用于管理，分辨率既有技术意义也影响渠道投放，状态既管理也可见。关键不是背类别，而是问：<strong>这个值是资产本身的特征，还是某个版本、某段使用权或某次工作流的事实？它是否需要被机器精确比较、验证和变动留痕？</strong></p>
+        <div class="callout is-cyan"><p class="callout-title">标签不能吞下全部元数据</p><p>标签擅长表达“这些词属于哪个概念，以及资产与之有何关系”。它可以把“汽车”和“通勤”放到两个分面，却不擅长独立表达“授权 2028 年到期，仅限微信，不包含户外广告”。后者有明确主体、条款、时间和证据，应该是权利记录，标签最多描述其类别或状态。</p></div>
+
+        <h2>结构化字段、受控词表与关系如何选</h2>
+        <p>不是所有受控值都必须走“标签关联”这张表。一个受控字段或枚举同样可以保证数据质量。例如分辨率可以限定为正整数像素，发布日期是日期，状态来自状态机。它们通常以单个值的形式直接附着在某个记录上，有明确的比较语义。而标签关联适合多个概念、允许层级、动态增加、跨多类资产复用的描述维度。</p>
+        <p>可以用几个问题选载体：</p>
+        <ul><li><strong>要不要参与跨素材的主题、实体或语义检索？</strong> 要，则考虑概念标签或分面。</li><li><strong>它的值是标量事实、日期、数字或单一状态吗？</strong> 通常用字段或状态；如“地区”只有有限的业务适用范围，也可用受控枚举。</li><li><strong>它是否对人类有独立责任、有效期和条款？</strong> 如客户、合同、许可、项目，应建立实体或记录。</li><li><strong>它会随每次发布或编辑改变吗？</strong> 变更归属到版本、任务或审批记录，而不是让资产主记录无限覆盖。</li><li><strong>它是否只是主观描述或一次性备注？</strong> 自由文本比过度正式的标签更合适。</li></ul>
+        <p>这里没有一套无须判断的自动分类器。例如“渠道”既可以作为业务分面，也可以来自发布记录。如果搜索经常是“这张图哪些渠道能用”，且渠道有限，建设受控分面并显示在资产上很合理；如果渠道还涉及具体投放日期、版本、授权和效果，保留发布记录并让查询从记录派生更准确。两者并不是互相排斥：搜索界面可以聚合发布记录，别为了界面统一把底层关系压扁成字符串。</p>
+
+        <h2>生命周期与权利：标签背后的时间轴</h2>
+        <p>DAM 与普通文件整理工具最明显的区别之一，是它关心同一份资产从创建到归档的连续过程。一个典型工作流是：采集入馆 → 提取技术元数据 → 编目和打标签 → 合规/法务/品牌审核 → 发布与分发 → 监控使用期限 → 复核、替代与归档（或销毁）。不同组织有不同阶段，但共同点是<strong>每个阶段会产生新的可追溯事实</strong>。</p>
+        <div class="table-wrap"><table><thead><tr><th>阶段</th><th>典型问题</th><th>应有记录</th></tr></thead><tbody><tr><td data-label="阶段">入库</td><td data-label="典型问题">它是什么、来自哪里、谁提供的？</td><td data-label="应有记录">来源、原始文件、技术属性、入馆时间</td></tr><tr><td data-label="阶段">描述</td><td data-label="典型问题">它讲了什么、可用于什么场景？</td><td data-label="应有记录">概念标签、分面取值、说明文字</td></tr><tr><td data-label="阶段">审核</td><td data-label="典型问题">谁批准、批准了哪个版本、是否附条件？</td><td data-label="应有记录">审批任务、角色、时间、意见、批准版本</td></tr><tr><td data-label="阶段">发布</td><td data-label="典型问题">发到哪里、何时生效、给谁看？</td><td data-label="应有记录">发布记录、渠道、格式、目标受众</td></tr><tr><td data-label="阶段">存续与退出</td><td data-label="典型问题">授权到何时、是否续期、归档还是销毁？</td><td data-label="应有记录">授权条款、期限警报、替代关系、保留处置记录</td></tr></tbody></table></div>
+        <p>以一张授权广告图为例，主文件可以没有变，法务审批却可能因为渠道扩大而需要重新做，例如“中国区线上媒体一年”与“全球全渠道两年”显然是不同授权。权利最好表达为有独立 ID 的记录或使用约定，关联到权利人、资产与适用版本，包含许可类型、地域、渠道、时间、限制、证据文件或来源链接及状态。一个“已授权”的标签只是某时某范围结论的极简摘要，不能代替原条款；如果用它做重要合规决定，范围变化时就会失效。</p>
+        <p>权利与审核的落点必须写清：标签与描述通常落在作品/资产层；技术属性往往随文件不同，也可能随版本或表达变化；内容审批可落在具体表达或修订版本；权利与许可记录应链接到它们实际约束的对象（作品、表达或某个修订版本），并说明是否覆盖后续衍生文件，不能默认“整个资产永久已批”。不要因为用户问的是“有哪些标签”，就把这些区分丢掉。</p>
+
+        <h2>不是每个 DAM 都要成为企业平台</h2>
+        <p>上面的完整模型适合有协作、授权和发布风险的组织。个人素材库可能只用“资产 → 标签 + 少量日期/文本字段 + 备份”就足够。过度建模会带来没人填写的空字段、复杂界面和流程阻力。反过来，只因为工具是轻量的，就把审批、权利和版本强行映射成自由标签，也会在出问题时无法还原事实。</p>
+        <p>建议按风险分层：核心可搜索词表应当完整受控；元数据分层可以从最小必需字段开始，随真实需求增长；权利与审批不能用受控词表代替，但小团队可以先保留来源截图或文件链接、期限提醒与负责人，等出现多渠道或多人变更时再升级为独立记录。这比每天多填十五个字段更可持续。</p>
+
+        <h2>判断练习：给一组信息找落点</h2>
+        <p>某视频制作团队正在重建素材库。信息如下，请说明应该记录在作品/资产、表达、修订版本、文件、独立实体或记录，还是标签分面：① 品牌名称“山岚”；② 一条 30 秒竖版成片的时长和编码；③ 一位出镜达人；④ 2027 年 4 月 30 日到期的社交平台使用授权；⑤ 某成片是否经过品牌方批准；⑥ 视频主题“露营装备”；⑦ 用于“小红书”；⑧ 原始 12 分钟采访素材与 30 秒成片的关系；⑨ 这条片的“网感很好”编辑评价。</p>
+        <details><summary>展开：一种合理落点</summary><div class="answer"><p><strong>①</strong>品牌是独立实体，可在主题或品牌分面中引用；“山岚”作为其名称和别名。<strong>②</strong>时长与编码属于文件或实现的技术元数据，时长也可在所对应表达层记录为内容规格。<strong>③</strong>达人是人物/贡献者实体，关联到表达或版本，不能只做一个名称标签。<strong>④</strong>独立的权利记录，关联到它实际覆盖的表达/修订及其适用渠道和期限。<strong>⑤</strong>具体表达或版本的审批任务/状态，不应作为资产永久标签。<strong>⑥</strong>描述性的受控主题标签。<strong>⑦</strong>可以是受控渠道分面，也可从发布记录派生；需统一来源和查询规则。<strong>⑧</strong>源素材与成片作品之间的来源/衍生关系。<strong>⑨</strong>主观评价可留备注、评审记录或非正式标签。</p></div></details>
+        <details><summary>追问：如果“小红书”既能是渠道，又能是内容平台主题，怎么办？</summary><div class="answer"><p>先确认语义。若用户用它筛选“能在哪里投放”，是渠道分面的值；若用于描述“画面谈的是小红书这个平台”，是主题概念。两者可能共享词形，却不能仅凭字符串相同就合并。应当有清晰分面上下文，界面让用户看到完整路径。若同一权限同时包含该词形，应避免无上下文的别名唯一性冲突。</p></div></details>
+
+        <h2>本课留下的东西</h2>
+        <p>在设计标签表之前先画资产模型：作品/资产、表达、修订版本和文件之间的身份关系；标出描述、技术、管理、权利信息各在哪里产生与变化。标签只应占据它擅长的生态位，而结构化字段、独立实体、审批和权利记录为它提供可靠边界。</p>
+        <div class="callout is-green"><p class="callout-title">带着这个问题进入下一课</p><p>概念、分面和元数据模型都已经有轮廓。这些不同标准之间是什么关系？为什么有的规定叫 SKOS，有的规定 Dublin Core，还有的专攻照片、权利或编目？下一课给它们一张地图。</p></div>
+      </div>
+      <section class="check-panel" aria-label="本课理解检查"><h2>本课理解检查</h2><p>用自己的素材场景解释，而不是背四个类别。</p><p class="practice-tip">先合上解析，写下你的决定、一个反例与理由，再对照答案。能复述只是起点，能发现规则缺口并说明变更影响才是目标。</p><div class="check-list"><label class="check-item"><input type="checkbox" data-check-id="04-asset"><span>我能区分作品/资产、表达、修订版本与文件，并说明为什么审批或授权要标明它作用于哪一层。</span></label><label class="check-item"><input type="checkbox" data-check-id="04-metadata"><span>我能判断一样信息属于描述、技术、管理还是权利元数据，并指出它的合理载体。</span></label><label class="check-item"><input type="checkbox" data-check-id="04-rights"><span>我能解释授权为什么通常需要独立记录，以及地域、渠道、期限和证据怎样作用到具体表达、版本或文件。</span></label><label class="check-item"><input type="checkbox" data-check-id="04-workflow"><span>我画出了至少四个阶段的资产生命周期，并标出每个阶段产生的关键记录。</span></label><label class="check-item"><input type="checkbox" data-check-id="04-product"><span>我完成了一张元数据落点表，覆盖至少十项信息并说明标签、字段、实体与自由备注的选择理由。</span></label><label class="check-item"><input type="checkbox" data-check-id="04-practice"><span>我的练习成果写明了设计决定、一个反例或边界案例、变更后的影响；不是照抄参考答案。</span></label></div></section>
+      <div class="answer-key"><details><summary>本课参考答案要点</summary><div class="answer"><p>作品或资产是内容身份，表达是具体语言或呈现方式，版本是表达线上一次修订，文件是格式与规格实现；现实建模可以简化，但同意或授权的作用点必须明确。描述性元数据支持发现，技术元数据通常描述文件或实现，管理、权利元数据支撑流程与使用证据。标签适合多维可组合的描述，不适合精确范围条款、证据与可追溯变化的事实。小团队可减少字段但不应让标签承载高风险权利结论。</p></div></details></div>
+      <div id="lesson-complete"></div>
+      <nav class="lesson-pagination" id="lesson-pagination" aria-label="课次导航"></nav>
+      <footer class="sources"><h2>延伸资料与阅读范围</h2><p class="source-guide"><strong>怎么用：</strong>Getty Baca 和 IPTC 用户指南可先读；XMP 文档供技术人员按需查阅；RightsStatements 用来理解权利状态表达，不代替你们的合同条款或法律意见。</p><ul><li><a href="https://www.getty.edu/publications/intrometadata/" target="_blank" rel="noopener noreferrer">Murtha Baca (ed.), Introduction to Metadata, 3rd ed.</a> · Getty 免费在线教材。精读“Setting the Stage”以及“Metadata Matters”和“Rights Metadata”相关部分，整合不同元数据类型的角色；注意它偏馆藏与网络资源，不直接把书中结构照搬到 DAM。</li><li><a href="https://iptc.org/standards/photo-metadata/" target="_blank" rel="noopener noreferrer">IPTC Photo Metadata</a> · 官方标准与资源页，阅读用户指南中的描述、创作者、权利与模型概述。了解行业如何组织技术、描述和权利元数据，区分实际嵌入文件的属性与馆藏管理系统保存的业务字段。</li><li><a href="https://developer.adobe.com/xmp/docs/" target="_blank" rel="noopener noreferrer">Adobe: XMP Documentation</a> · 官方开发者文档。浏览“XMP Specification”与元数据工作流概念，理解元数据如何伴随文件封装和交换；不需要记住所有序列化格式。</li><li><a href="https://www.rightsstatements.org/" target="_blank" rel="noopener noreferrer">RightsStatements.org</a> · 了解权利状态表达与权利声明原则，注意它主要针对文化机构在线发布，不可代替具体组织的授权合同或法律意见。</li></ul></footer>
+    </article></main>
+  </div>
+  <noscript><p class="noscript-message">正文与课次链接无需脚本即可阅读。启用 JavaScript 后可使用进度记录、主题切换和检查清单。</p></noscript>
+  <footer class="site-footer"><div class="footer-inner"><p>标签系统设计课 · 静态离线教程，无外部依赖。</p><p><a href="../index.html">课程首页</a> · <a href="../README.md">使用说明</a></p></div></footer>
+  <script src="../assets/app.js" defer></script>
+</body>
+</html>

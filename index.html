@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从知识组织理论到 TagStudio 落地：一套九课的中文分面分类与受控词表教程。">
+  <title>给数字资产一套可维护的标签系统 · 课程首页</title>
+  <script>document.documentElement.classList.add("js");try { var savedTheme = localStorage.getItem("tag-atlas:theme"); if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme; } catch (error) {}</script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-kind="home" data-root="./">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="课程首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h7.2l3.6 3.6a1.5 1.5 0 0 1 0 2.1L9.5 18.5H4Z"/><circle cx="8" cy="11.3" r=".9" fill="currentColor" stroke="none"/><path d="M13.3 8.7 19.1 5M13.3 15.3l5.8 3.7"/></svg>
+      </span>
+      <span class="brand-copy"><span class="brand-name">标签系统设计课</span><span class="brand-edition">TAG STUDIO · FIELD NOTES 01</span></span>
+    </a>
+    <div class="header-tools">
+      <button class="icon-button js-only" id="theme-toggle" type="button" aria-label="切换深色或浅色主题" title="切换主题">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="home-hero" aria-labelledby="hero-title">
+      <div>
+        <p class="home-kicker">从理论到实践 · 以 TagStudio 为练习场</p>
+        <h1 id="hero-title">给数字资产<br>一套<span>可维护的</span>标签系统</h1>
+        <p class="lead">不只教你把素材分进几个盒子。九课从知识组织和受控词表出发，一路走到分面设计、治理流程与 TagStudio 的实现边界。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" id="resume-link" href="lessons/01-knowledge-organization.html">
+            <span data-resume-label>从第 01 课开始</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="button button-ghost" href="#roadmap">先看课程全景</a>
+        </div>
+        <ul class="hero-facts" aria-label="课程概况">
+          <li><b>9 课</b><span>三个递进模块</span></li>
+          <li><b>理论先行</b><span>每个概念都有实践落点</span></li>
+          <li><b>离线可用</b><span>进度留在本机浏览器</span></li>
+        </ul>
+      </div>
+      <aside class="record-card" aria-label="一条受控概念记录示例">
+        <div class="record-head">
+          <span>Concept record · c-0142</span>
+          <span class="record-status">现行</span>
+        </div>
+        <dl>
+          <dt>概念</dt>
+          <dd><strong>滨江夜跑</strong>（一项城市体育活动）</dd>
+          <dt>优选词</dt>
+          <dd>滨江夜跑</dd>
+          <dt>别名</dt>
+          <dd>夜跑滨江、Binjiang Night Run</dd>
+          <dt>归属分面</dt>
+          <dd><span class="tag-chip">活动 / 项目</span></dd>
+          <dt>上位概念</dt>
+          <dd>城市夜跑系列活动</dd>
+          <dt>范围说明</dt>
+          <dd>仅指组委会正式举办的夜跑活动，不泛指任何滨江夜跑训练。</dd>
+          <dt>版本</dt>
+          <dd>v3 · 负责人：品牌内容组</dd>
+        </dl>
+        <div class="record-foot">一个稳定的概念标识，多个可搜索的名称，一条可解释的归属路径。</div>
+      </aside>
+    </section>
+
+    <section class="home-section" aria-labelledby="principles-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Why this course</p>
+          <h2 id="principles-title">先理解分类为什么会失败</h2>
+        </div>
+        <p>工具只负责保存结构；一个标签系统能不能长期可用，取决于你如何定义边界、约束变化。</p>
+      </div>
+      <div class="principles">
+        <article class="principle">
+          <span class="principle-number">01 / 概念</span>
+          <h3>标签不是概念</h3>
+          <p>“番茄”“西红柿”“tomato”可以指向同一个概念；同一个拼写也可能代表两个概念。先拆开概念、名称和素材，才知道数据库该存什么。</p>
+        </article>
+        <article class="principle">
+          <span class="principle-number">02 / 控制</span>
+          <h3>受控不靠用户自律</h3>
+          <p>别名、范围说明、关系类型、审批和重定向共同降低歧义。别让每个人记住一页命名规范，让系统把规则和例外显式表达出来。</p>
+        </article>
+        <article class="principle">
+          <span class="principle-number">03 / 演化</span>
+          <h3>变化才是常态</h3>
+          <p>项目结束、部门改名、许可到期、业务出现新维度。好设计不预言未来，而是让概念能合并、废弃和迁移，同时保持引用可追溯。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="home-section" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">The route · 三个模块</p>
+          <h2 id="roadmap-title">九课，从“是什么”到“怎么做”</h2>
+        </div>
+        <div class="progress-summary js-only">
+          <span>已理解 <b data-progress-count>0</b> / <span data-progress-total>9</span></span>
+          <div class="progress-track" role="progressbar" aria-label="课程学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-progress-bar></span></div>
+        </div>
+      </div>
+
+      <div class="module-row">
+        <div class="module-meta">
+          <span class="module-roman">I</span>
+          <h3>先想清楚</h3>
+          <p>概念、词表与分面<br>建立判断设计好坏的语言</p>
+        </div>
+        <div class="lesson-cards">
+          <a class="lesson-card" data-lesson="01" href="lessons/01-knowledge-organization.html">
+            <span class="card-number">01</span>
+            <span class="card-copy"><strong>从标签到知识组织</strong><span>分清概念、术语与记录，知道标签适合表达什么</span></span>
+            <span class="card-state" aria-hidden="true">→</span>
+          </a>
+          <a class="lesson-card" data-lesson="02" href="lessons/02-controlled-vocabulary.html">
+            <span class="card-number">02</span>
+            <span class="card-copy"><strong>受控词表</strong><span>让同义词、范围说明和关系不再混在自由标签里</span></span>
+            <span class="card-state" aria-hidden="true">→</span>
+          </a>
+          <a class="lesson-card" data-lesson="03" href="lessons/03-faceted-classification.html">
+            <span class="card-number">03</span>
+            <span class="card-copy"><strong>分面分类</strong><span>把一棵拥挤的分类树拆成几条清晰的检索轴</span></span>
+            <span class="card-state" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="module-row">
+        <div class="module-meta">
+          <span class="module-roman">II</span>
+          <h3>让资产可被找到</h3>
+          <p>元数据、标准与检索<br>把词汇放进真实的资产场景</p>
+        </div>
+        <div class="lesson-cards">
+          <a class="lesson-card" data-lesson="04" href="lessons/04-metadata-and-dam.html">
+            <span class="card-number">04</span>
+            <span class="card-copy"><strong>在 DAM 中定位标签</strong><span>资产、版本、字段、权利与工作流各有位置</span></span>
+            <span class="card-state" aria-hidden="true">→</span>
+          </a>
+          <a class="lesson-card" data-lesson="05" href="lessons/05-standards-and-skos.html">
+            <span class="card-number">05</span>
+            <span class="card-copy"><strong>从词表到标准</strong><span>SKOS、NISO 与元数据标准分别解决哪一层问题</span></span>
+            <span class="card-state" aria-hidden="true">→</span>
+          </a>
+          <a class="lesson-card" data-lesson="06" href="lessons/06-search-and-interface.html">
+            <span class="card-number">06</span>
+            <span class="card-copy"><strong>检索与界面</strong><span>从召回率到自然语言查询，把用户意图变成条件</span></span>
+            <span class="card-state" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="module-row">
+        <div class="module-meta">
+          <span class="module-roman">III</span>
+          <h3>让它长久工作</h3>
+          <p>治理、现状与实现<br>从模型走向可维护的日常流程</p>
+        </div>
+        <div class="lesson-cards">
+          <a class="lesson-card" data-lesson="07" href="lessons/07-governance.html">
+            <span class="card-number">07</span>
+            <span class="card-copy"><strong>治理与变更</strong><span>合并、废弃、审批和版本：为变化预先设计路径</span></span>
+            <span class="card-state" aria-hidden="true">→</span>
+          </a>
+          <a class="lesson-card" data-lesson="08" href="lessons/08-tagstudio-model.html">
+            <span class="card-number">08</span>
+            <span class="card-copy"><strong>读懂 TagStudio</strong><span>对照源码看现有标签模型的能力和边界</span></span>
+            <span class="card-state" aria-hidden="true">→</span>
+          </a>
+          <a class="lesson-card" data-lesson="09" href="lessons/09-implementation-blueprint.html">
+            <span class="card-number">09</span>
+            <span class="card-copy"><strong>落地蓝图</strong><span>从逻辑模型、选择器到小范围试点与验收</span></span>
+            <span class="card-state" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="method-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">How to learn</p>
+          <h2 id="method-title">读一点，判断一次，留下一个产物</h2>
+        </div>
+        <p>每课都按同一个循环组织。不要只做勾选题：后面的设计任务会直接成为最终方案的零件。</p>
+      </div>
+      <div class="how-to">
+        <ol class="how-steps">
+          <li>
+            <h3>先看场景和问题</h3>
+            <p>每课从一个会出错的设计决定开始。先尝试自己判断，再读概念。理论解释的是取舍，不是术语清单。</p>
+          </li>
+          <li>
+            <h3>动手做本课的产物</h3>
+            <p>从概念记录、词表关系，到分面规范、查询对象和治理流程，每一课都产出一份可以评审的东西。</p>
+          </li>
+          <li>
+            <h3>用反例和自测校验</h3>
+            <p>先写下“决定、反例、影响”三行，再对照解析。能复述只是第一档；能按既定规则判断是第二档；能发现规则缺口并修正，才把本课标记为已理解。</p>
+          </li>
+        </ol>
+        <aside class="how-note">
+          <h3>关于进度与资料</h3>
+          <p>课程完全离线可用，无外部字体、脚本或追踪请求。主题、勾选项和课程进度保存在当前浏览器的 <code>localStorage</code>。</p>
+          <p>每课附资料时区分“先读哪段”和“以后查什么”。外部标准与书目是延伸阅读，不完成它们也能继续课程。</p>
+          <p>TagStudio 相关分析对应 <code>9.7.0-rc1</code>、提交 <code>467bc9d</code> 的工作树快照；源码演化后，以届时仓库为准。课程第 09 课附可运行的 SQLite 原型与反例测试。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="home-section" id="capstone" aria-labelledby="capstone-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">The outcome</p>
+          <h2 id="capstone-title">终点不是一张分类树</h2>
+        </div>
+        <p>你会得到一套能说明边界、能被测试、能随业务修改的标签系统设计。可按投入选择三种完成深度。</p>
+      </div>
+      <div class="principles">
+        <article class="principle">
+          <span class="principle-number">小步 / MVP</span>
+          <h3>先能管好一套词</h3>
+          <p>两三个分面、二十到五十个概念，一份范围说明与别名规则，一个合并和废弃流程。能在人工维护下稳定检索。</p>
+        </article>
+        <article class="principle">
+          <span class="principle-number">推荐 / CAPSTONE</span>
+          <h3>完成一次真实试点</h3>
+          <p>在以上基础上，实现或设计概念 ID、查询规则、分面选择器、反例测试与合并迁移演练，并用真实素材完成找图测试和基于证据的第二版修订。</p>
+        </article>
+        <article class="principle">
+          <span class="principle-number">进阶 / EXTEND</span>
+          <h3>打通系统与治理</h3>
+          <p>实现导入导出、角色审批、版本发布与重定向；将本地词表映射到 TagStudio 或其他 DAM，并建立长期监测指标。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript-message">正文和课程目录链接都可直接阅读；主题默认深色。启用 JavaScript 后可使用进度记录、主题切换和检查清单。</p></noscript>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>标签系统设计课 · 静态离线教程，无外部依赖。</p>
+      <p><a href="../../docs/tags.md">项目标签文档</a> · <a href="../../docs/search.md">搜索文档</a> · <a href="../../docs/roadmap.md">路线图</a> · <a href="README.md">使用与维护说明</a></p>
+    </div>
+  </footer>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
